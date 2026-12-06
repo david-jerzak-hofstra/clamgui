@@ -1,0 +1,58 @@
+<!-- theme="clam" matters on macOS: the default "aqua" theme draws native
+     buttons and entries itself and ignores background_color on them. -->
+<App title="minui demo" width="560" height="620" theme="clam" background_color="#1e1e2e">
+
+  <!-- Outside any <Screen>, so this header is always visible. -->
+  <VerticalStack background_color="#1e1e2e" spacing="2">
+    <Text size="16" bold="true" foreground_color="#f5f5ff" background_color="#1e1e2e">minui demo</Text>
+    <HorizontalStack background_color="#1e1e2e" spacing="6">
+      <Button onClick="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Guests</Button>
+      <Button onClick="show_about" foreground_color="#1e1e2e" background_color="#c7b3e8">About</Button>
+    </HorizontalStack>
+  </VerticalStack>
+
+  <!-- Screens start hidden; demo.py calls app.show_screen("Guests") on start. -->
+  <Screen name="Guests" background_color="#1e1e2e" spacing="5">
+
+    <!-- Reading a control: onChange fires on every keystroke, the handler
+         reads the field with app.get() and writes a label with app.set(). -->
+    <HorizontalStack background_color="#1e1e2e" spacing="6">
+      <Text foreground_color="#f5f5ff" background_color="#1e1e2e">Name</Text>
+      <TextField id="name" placeholder="Ada Lovelace" width="24"
+                 onChange="on_name_typed"
+                 foreground_color="#1e1e2e" background_color="#eef3ff"/>
+    </HorizontalStack>
+    <Text id="greeting" foreground_color="#9ad0ec" background_color="#1e1e2e">Start typing a name...</Text>
+
+    <CheckBox id="vip" onChange="on_vip_toggled"
+              foreground_color="#f5f5ff" background_color="#1e1e2e">VIP guest</CheckBox>
+    <Button onClick="add_guest" foreground_color="#1e1e2e" background_color="#a6e3a1">Add guest</Button>
+
+    <!-- <List> repeats whatever is nested inside it, once per item in the
+         Python list named by for="guests". {name} and {seat} come from the
+         dicts in that list; {index} is the row number. Each row's button is
+         called with (app, item), so it knows which guest it belongs to. -->
+    <Text bold="true" foreground_color="#f5f5ff" background_color="#1e1e2e">Guests</Text>
+    <List id="guests" for="guests" spacing="3" background_color="#1e1e2e"
+          empty="No guests yet - add one above.">
+      <HorizontalStack background_color="#2a2a3c" padding="4" spacing="8">
+        <Text id="label" width="250"
+              foreground_color="#f5f5ff" background_color="#2a2a3c">{index}. {name} - seat {seat}</Text>
+        <CheckBox id="here" onChange="on_arrival"
+                  foreground_color="#f5f5ff" background_color="#2a2a3c">arrived</CheckBox>
+        <Button onClick="remove_guest" foreground_color="#1e1e2e" background_color="#f38ba8">Remove</Button>
+      </HorizontalStack>
+    </List>
+
+  </Screen>
+
+  <Screen name="About" background_color="#1e1e2e" spacing="6">
+    <Text size="14" bold="true" foreground_color="#c7b3e8" background_color="#1e1e2e">About this demo</Text>
+    <Text width="420" foreground_color="#f5f5ff" background_color="#1e1e2e">This screen is a second &lt;Screen&gt;. Switching screens hides the other one, while the header above and the status line below live outside any screen, so they stay put.</Text>
+    <Button onClick="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Back to guests</Button>
+  </Screen>
+
+  <!-- Also outside the screens, so it survives switching. -->
+  <Text id="status" foreground_color="#9aa0b4" background_color="#1e1e2e">2 guests.</Text>
+
+</App>
