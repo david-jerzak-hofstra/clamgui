@@ -1,0 +1,8 @@
+<App title="Hello" width="320">
+  <VerticalStack>
+    <Text>What is your name?</Text>
+    <TextField id="name" placeholder="Ada"/>
+    <Button onClick="greet">Greet</Button>
+    <Text id="out"/>
+  </VerticalStack>
+</App>
