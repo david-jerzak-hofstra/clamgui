@@ -4,9 +4,59 @@ from minui import App
 UI_FILE = Path(__file__).with_name("ui.xml")
 
 
-def greet(app):
-    app.set("out", f"Hello, {app.get('name')}!")
+def remove_file_to_scan(app, file):
+    pass
 
+def add_file(app):
+    pass
+
+def add_folder(app):
+    pass
+
+def clear_files_to_scan(app):
+    pass
+
+def clamav_selected(app):
+    app.set("clamav_checkbox", True)
+    app.set("virustotal_checkbox", False)
+    app.set("both_checkbox", False)
+
+def virustotal_selected(app):
+    app.set("clamav_checkbox", False)
+    app.set("virustotal_checkbox", True)
+    app.set("both_checkbox", False)
+
+def both_selected(app):
+    app.set("clamav_checkbox", False)
+    app.set("virustotal_checkbox", False)
+    app.set("both_checkbox", True)
+
+def scan_files(app):
+    pass
+
+def open_settings(app):
+    pass
 
 def main():
-    App.from_file(UI_FILE, handlers={"greet": greet}).run()
+    app = App.from_file(
+        UI_FILE,
+        handlers={
+            "remove_file_to_scan": remove_file_to_scan,
+            "add_file": add_file,
+            "add_folder": add_folder,
+            "clear_files_to_scan": clear_files_to_scan,
+            "clamav_selected": clamav_selected,
+            "virustotal_selected": virustotal_selected,
+            "both_selected": both_selected,
+            "scan_files": scan_files,
+            "open_settings": open_settings
+        },
+        data={
+            "files_to_scan": [
+                {"path": "/home/user/Downloads/virus.pdf"},
+                {"path": "/home/user/My-Personal-Directory/"}
+            ]
+        }
+    )
+    app.show_screen("Home")
+    app.run()

@@ -1,8 +1,53 @@
-<App title="Hello" width="320">
-  <VerticalStack>
-    <Text>What is your name?</Text>
-    <TextField id="name" placeholder="Ada"/>
-    <Button onClick="greet">Greet</Button>
-    <Text id="out"/>
-  </VerticalStack>
+<App title="ClamGUI" width="640" height="480" theme="clam" background_color="#ffffff">
+
+  <!-- Home: Virus Scan Screen -->
+  <Screen name="Home" background_color="#ffffff">
+    <HorizontalStack background_color="#ffffff">
+      <VerticalStack expand="true" background_color="#ffffff"/>
+
+      <VerticalStack background_color="#ffffff">
+
+        <!-- "VIRUS SCAN" Screen Title -->
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff">VIRUS SCAN</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- Selected Files List -->
+        <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
+          <HorizontalStack>
+            <Text id="label" width="320" expand="true">{path}</Text>
+            <Button onClick="remove_file_to_scan">Remove</Button>
+          </HorizontalStack>
+        </List>
+
+        <!-- Change File List Buttons -->
+        <HorizontalStack background_color="#ffffff">
+          <Button onClick="add_file" background_color="#ffffff">Add File</Button>
+          <Button onClick="add_folder" background_color="#ffffff">Add Folder</Button>
+          <Button onClick="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
+        </HorizontalStack>
+
+        <!-- Virus Scanner Selection Radio Buttons -->
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <VerticalStack background_color="#ffffff">
+            <CheckBox id="clamav_checkbox" checked="true" onChange="clamav_selected" foreground_color="#000000" background_color="#ffffff">ClamAV (Local)</CheckBox>
+            <CheckBox id="virustotal_checkbox" onChange="virustotal_selected" foreground_color="#000000" background_color="#ffffff">VirusTotal (Cloud)</CheckBox>
+            <CheckBox id="both_checkbox" onChange="both_selected" foreground_color="#000000" background_color="#ffffff">Both</CheckBox>
+          </VerticalStack>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- Change Screen Buttons -->
+        <Button onClick="scan_files" background_color="#ffffff">Scan</Button>
+        <Button onClick="open_settings" background_color="#ffffff">Settings</Button>
+
+      </VerticalStack>
+
+      <VerticalStack expand="true" background_color="#ffffff"/>
+    </HorizontalStack>
+  </Screen>
+
 </App>
