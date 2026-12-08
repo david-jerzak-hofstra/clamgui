@@ -1,4 +1,4 @@
-<App title="ClamGUI" width="640" height="480" theme="clam" background_color="#ffffff">
+<App title="ClamGUI" width="560" height="480" theme="clam" background_color="#ffffff">
 
   <!-- Home: Virus Scan Screen -->
   <Screen name="Home" background_color="#ffffff">
@@ -10,7 +10,7 @@
         <!-- "VIRUS SCAN" Screen Title -->
         <HorizontalStack background_color="#ffffff">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Text background_color="#ffffff">VIRUS SCAN</Text>
+          <Text background_color="#ffffff" bold="true">VIRUS SCAN</Text>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
@@ -43,6 +43,92 @@
         <!-- Change Screen Buttons -->
         <Button onClick="scan_files" background_color="#ffffff">Scan</Button>
         <Button onClick="open_settings" background_color="#ffffff">Settings</Button>
+
+      </VerticalStack>
+
+      <VerticalStack expand="true" background_color="#ffffff"/>
+    </HorizontalStack>
+  </Screen>
+
+  <!-- Settings Screen -->
+  <Screen name="Settings" background_color="#ffffff">
+    <HorizontalStack background_color="#ffffff">
+      <VerticalStack expand="true" background_color="#ffffff"/>
+
+      <VerticalStack background_color="#ffffff">
+
+        <!-- Settings Title -->
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" bold="true">SETTINGS</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- ClamScan Path Title -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" size="13">Path to ClamScan</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- ClamScan Path -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <TextField id="clamscan_path" placeholder="/usr/bin/clamscan" width="24" onChange="on_clamscan_path_typed"
+                     foreground_color="#1e1e2e" background_color="#ffffff"/>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <Gap background_color="#ffffff"/>
+
+        <!-- ClamAV Database Title -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" size="13">ClamAV Database</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- ClamAV Signatures -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" size="10" italic="true">3,642,949 Signatures</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- Update ClamAV Database Button -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Button onClick="update_clamav_database" background_color="#ffffff">Update</Button>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- Date & Time of Database Update -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" size="10" italic="true">11/26/2026 [14:47]</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <Gap background_color="#ffffff"/>
+
+        <!-- VirusTotal API Key Title -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" size="13">VirusTotal API Key</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- VirusTotal API Key Text Box -->
+        <HorizontalStack background_color="#ffffff" padding="0">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <TextField id="virustotal_api_key" placeholder="API Key" width="24" onChange="on_virustotal_api_key_typed"
+                     foreground_color="#1e1e2e" background_color="#ffffff"/>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <Gap background_color="#ffffff"/>
+
+        <Button onClick="home_selected" background_color="#ffffff">Home</Button>
 
       </VerticalStack>
 

@@ -36,7 +36,19 @@ def scan_files(app):
     pass
 
 def open_settings(app):
+    app.show_screen("Settings")
+
+def on_clamscan_path_typed(app):
     pass
+
+def update_clamav_database(app):
+    pass
+
+def on_virustotal_api_key_typed(app):
+    pass
+
+def home_selected(app):
+    app.show_screen("Home")
 
 def main():
     apply_minui_patches()
@@ -51,7 +63,11 @@ def main():
             "virustotal_selected": virustotal_selected,
             "both_selected": both_selected,
             "scan_files": scan_files,
-            "open_settings": open_settings
+            "open_settings": open_settings,
+            "on_clamscan_path_typed": on_clamscan_path_typed,
+            "update_clamav_database": update_clamav_database,
+            "on_virustotal_api_key_typed": on_virustotal_api_key_typed,
+            "home_selected": home_selected
         },
         data={
             "files_to_scan": [
