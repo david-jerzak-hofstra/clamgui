@@ -1,5 +1,6 @@
 from pathlib import Path
 from minui import App
+from clamgui.minui_fixes import run_minui_fixes
 
 UI_FILE = Path(__file__).with_name("ui.xml")
 
@@ -38,6 +39,7 @@ def open_settings(app):
     pass
 
 def main():
+    run_minui_fixes()
     app = App.from_file(
         UI_FILE,
         handlers={
