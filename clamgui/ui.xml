@@ -136,4 +136,55 @@
     </HorizontalStack>
   </Screen>
 
+  <!-- Threats Screen -->
+  <Screen name="Threats" background_color="#ffffff">
+    <HorizontalStack background_color="#ffffff">
+      <VerticalStack expand="true" background_color="#ffffff"/>
+
+      <VerticalStack background_color="#ffffff">
+
+        <!-- Threats Title -->
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text background_color="#ffffff" bold="true">THREATS</Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
+
+        <!-- Threats List -->
+        <List id="threats_detected_list" for="threats_detected_list" spacing="3" empty="No threats found.">
+          <VerticalStack>
+            <HorizontalStack>
+              <VerticalStack expand="true"/>
+              <Text id="path_label" width="320" expand="true">{path}</Text>
+              <VerticalStack expand="true"/>
+            </HorizontalStack>
+
+            <HorizontalStack>
+              <VerticalStack expand="true"/>
+              <Text id="clamav_score" width="320" expand="true">ClamAV: {clamav_detected}</Text>
+              <Text id="virustotal_score" width="320" expand="true">VirusTotal: {virustotal_score}</Text>
+              <VerticalStack expand="true"/>
+            </HorizontalStack>
+
+            <HorizontalStack>
+              <VerticalStack expand="true"/>
+              <Button onClick="accept_threat">Accept</Button>
+              <Button onClick="remove_threat">Remove</Button>
+              <Button onClick="locate_threat">Locate</Button>
+              <VerticalStack expand="true"/>
+            </HorizontalStack>
+          </VerticalStack>
+
+        </List>
+
+        <Gap background_color="#ffffff"/>
+
+        <Button onClick="home_selected" background_color="#ffffff">Home</Button>
+
+      </VerticalStack>
+
+      <VerticalStack expand="true" background_color="#ffffff"/>
+    </HorizontalStack>
+  </Screen>
+
 </App>
