@@ -1,23 +1,15 @@
 from pathlib import Path
 
-from clamgui.screen import home, settings
+from clamgui.screen import home, settings, threats
 from minui import App
 from clamgui.minui_patches import apply_minui_patches
 
 UI_FILE = Path(__file__).with_name("ui.xml")
 
 
+# Called when the "Home" button is pressed; utilized by multiple screens
 def home_selected(app):
     app.show_screen("Home")
-
-def accept_threat(app, threat):
-    pass
-
-def remove_threat(app, threat):
-    pass
-
-def locate_threat(app, threat):
-    pass
 
 def main():
     apply_minui_patches()
@@ -40,10 +32,13 @@ def main():
             "update_clamav_database": settings.update_clamav_database,
             "on_virustotal_api_key_typed": settings.on_virustotal_api_key_typed,
 
-            "home_selected": home_selected,
-            "accept_threat": accept_threat,
-            "remove_threat": remove_threat,
-            "locate_threat": locate_threat
+            # Threats Screen
+            "accept_threat": threats.accept_threat,
+            "remove_threat": threats.remove_threat,
+            "locate_threat": threats.locate_threat,
+
+            # Global
+            "home_selected": home_selected
         },
         data={
             # Home Screen
