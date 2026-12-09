@@ -1,20 +1,11 @@
 from pathlib import Path
 
-from clamgui.screen import home
+from clamgui.screen import home, settings
 from minui import App
 from clamgui.minui_patches import apply_minui_patches
 
 UI_FILE = Path(__file__).with_name("ui.xml")
 
-
-def on_clamscan_path_typed(app):
-    pass
-
-def update_clamav_database(app):
-    pass
-
-def on_virustotal_api_key_typed(app):
-    pass
 
 def home_selected(app):
     app.show_screen("Home")
@@ -44,9 +35,11 @@ def main():
             "scan_files": home.scan_files,
             "open_settings": home.open_settings,
 
-            "on_clamscan_path_typed": on_clamscan_path_typed,
-            "update_clamav_database": update_clamav_database,
-            "on_virustotal_api_key_typed": on_virustotal_api_key_typed,
+            # Settings Screen
+            "on_clamscan_path_typed": settings.on_clamscan_path_typed,
+            "update_clamav_database": settings.update_clamav_database,
+            "on_virustotal_api_key_typed": settings.on_virustotal_api_key_typed,
+
             "home_selected": home_selected,
             "accept_threat": accept_threat,
             "remove_threat": remove_threat,
