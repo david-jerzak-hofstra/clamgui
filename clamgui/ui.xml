@@ -15,18 +15,26 @@
         </HorizontalStack>
 
         <!-- Selected Files List -->
-        <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
-          <HorizontalStack>
-            <Text id="label" expand="true">{path}</Text>
-            <Button on_click="remove_file_to_scan">Remove</Button>
-          </HorizontalStack>
-        </List>
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Scroll height="150">
+            <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
+              <HorizontalStack>
+                <Text id="label" expand="true">{path}</Text>
+                <Button on_click="remove_file_to_scan">Remove</Button>
+              </HorizontalStack>
+            </List>
+          </Scroll>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
 
         <!-- Change File List Buttons -->
         <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
           <Button on_click="add_file" background_color="#ffffff">Add File</Button>
           <Button on_click="add_folder" background_color="#ffffff">Add Folder</Button>
           <Button on_click="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
+          <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
         <!-- Virus Scanner Selection Radio Buttons -->
@@ -151,31 +159,36 @@
         </HorizontalStack>
 
         <!-- Threats List -->
-        <List id="threats_detected_list" for="threats_detected_list" spacing="3" empty="No threats found.">
-          <VerticalStack>
-            <HorizontalStack>
-              <VerticalStack expand="true"/>
-              <Text id="path_label" expand="true">{path}</Text>
-              <VerticalStack expand="true"/>
-            </HorizontalStack>
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Scroll height="300">
+            <List id="threats_detected_list" for="threats_detected_list" spacing="3" empty="No threats found.">
+              <VerticalStack>
+                <HorizontalStack>
+                  <VerticalStack expand="true"/>
+                  <Text id="path_label" expand="true">{path}</Text>
+                  <VerticalStack expand="true"/>
+                </HorizontalStack>
 
-            <HorizontalStack>
-              <VerticalStack expand="true"/>
-              <Text id="clamav_score" expand="true">ClamAV: {clamav_detected}</Text>
-              <Text id="virustotal_score" expand="true">VirusTotal: {virustotal_score}</Text>
-              <VerticalStack expand="true"/>
-            </HorizontalStack>
+                <HorizontalStack>
+                  <VerticalStack expand="true"/>
+                  <Text id="clamav_score" expand="true">ClamAV: {clamav_detected}</Text>
+                  <Text id="virustotal_score" expand="true">VirusTotal: {virustotal_score}</Text>
+                  <VerticalStack expand="true"/>
+                </HorizontalStack>
 
-            <HorizontalStack>
-              <VerticalStack expand="true"/>
-              <Button on_click="accept_threat">Accept</Button>
-              <Button on_click="remove_threat">Remove</Button>
-              <Button on_click="locate_threat">Locate</Button>
-              <VerticalStack expand="true"/>
-            </HorizontalStack>
-          </VerticalStack>
-
-        </List>
+                <HorizontalStack>
+                  <VerticalStack expand="true"/>
+                  <Button on_click="accept_threat">Accept</Button>
+                  <Button on_click="remove_threat">Remove</Button>
+                  <Button on_click="locate_threat">Locate</Button>
+                  <VerticalStack expand="true"/>
+                </HorizontalStack>
+              </VerticalStack>
+            </List>
+          </Scroll>
+          <VerticalStack expand="true" background_color="#ffffff"/>
+        </HorizontalStack>
 
         <Gap background_color="#ffffff"/>
 
