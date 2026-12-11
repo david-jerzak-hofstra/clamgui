@@ -1,6 +1,6 @@
 [project]
 name = "minui"
-version = "0.1.0"
+version = "3.0.0"
 description = "A tiny XML-markup GUI framework for educational projects, built on tkinter."
 requires-python = ">=3.14"   # uv's 3.14 ships Tk 9; macOS system Python has Tk 8.5, which draws blank windows
 dependencies = []          # tkinter ships with Python; nothing else is needed

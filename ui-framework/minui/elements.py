@@ -13,6 +13,7 @@ import inspect
 import itertools
 import string
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import ttk
 
 
@@ -37,6 +38,15 @@ class _NoRow:
 
 
 NO_ROW = _NoRow()
+
+# Attributes renamed in v3.0. The old spellings are refused with a message
+# rather than ignored, because an ignored handler is a button that silently
+# does nothing - the hardest kind of mistake to find.
+RENAMED_IN_V3 = {
+    "onClick": "on_click",
+    "onChange": "on_change",
+    "onSelect": "on_select",
+}
 
 # Styles are named, and names are global, so each styled element takes a fresh one.
 _style_ids = itertools.count()
@@ -68,12 +78,155 @@ def _fill(template, context):
     return string.Formatter().vformat(template, (), context)
 
 
+def _gradient_stops(element_name, spec, widget):
+    """Parse "#112233, #445566" into validated color stops."""
+    stops = [part.strip() for part in spec.split(",") if part.strip()]
+    if len(stops) < 2:
+        raise ValueError(
+            f'{element_name} background_gradient="{spec}" needs at least two '
+            f'colors separated by commas, e.g. "#1e1e2e, #3a3a5c"'
+        )
+    for stop in stops:
+        try:
+            widget.winfo_rgb(stop)
+        except tk.TclError:
+            raise ValueError(
+                f'{element_name} background_gradient has "{stop}", which is not '
+                f"a color Tk understands"
+            ) from None
+    return stops
+
+
+def _mix(widget, stops, position):
+    """The gradient color at `position` (0.0 -> first stop, 1.0 -> last)."""
+    position = min(max(position, 0.0), 1.0)
+    segments = len(stops) - 1
+    scaled = position * segments
+    index = min(int(scaled), segments - 1)
+    local = scaled - index
+
+    start = widget.winfo_rgb(stops[index])
+    end = widget.winfo_rgb(stops[index + 1])
+    # winfo_rgb gives 16-bit channels; Tk color strings want 8-bit.
+    channels = (
+        int((a + (b - a) * local) / 256) for a, b in zip(start, end)
+    )
+    return "#%02x%02x%02x" % tuple(min(c, 255) for c in channels)
+
+
+# Widgets we repaint to match the gradient behind them. Buttons and entries
+# are left alone: they are meant to stand out, not blend in.
+_BLENDABLE = ("TLabel", "TCheckbutton", "TFrame")
+
+
+def attach_gradient(frame, spec, horizontal, elements, owner="element"):
+    """Draw a gradient behind `frame`'s contents and blend labels into it.
+
+    Tk has no transparency: every widget paints its own opaque background. So
+    the gradient goes on a Canvas placed behind everything, and any descendant
+    that did not ask for a specific background_color is repainted with the
+    gradient color at its own position. That is an approximation of
+    transparency, and it is what makes text sit on a gradient convincingly.
+    """
+    stops = _gradient_stops(owner, spec, frame)
+    canvas = tk.Canvas(frame, highlightthickness=0, borderwidth=0)
+    canvas.place(x=0, y=0, relwidth=1, relheight=1)
+    # Canvas.lower() lowers a canvas *item*; this lowers the widget itself,
+    # putting the gradient behind the packed content.
+    tk.Misc.lower(canvas)
+
+    # Blending repaints widgets, which fires <Configure> again. Without these
+    # two guards that loop never ends and Tk eventually dies, so: never run
+    # re-entrantly, and do nothing unless the size actually changed.
+    state = {"size": None, "drawing": False, "blend_pending": False}
+
+    def schedule_blend():
+        if state["blend_pending"]:
+            return
+        state["blend_pending"] = True
+
+        def run():
+            state["blend_pending"] = False
+            if not frame.winfo_exists():
+                return
+            # Make sure pending layout is done: we are about to read every
+            # child's position, and an unlaid-out widget reports the wrong one.
+            frame.update_idletasks()
+            if frame.winfo_exists():
+                _blend(frame, stops, horizontal, elements)
+
+        canvas.after_idle(run)
+
+    def redraw(_event=None):
+        if state["drawing"]:
+            return
+        width, height = canvas.winfo_width(), canvas.winfo_height()
+        span = width if horizontal else height
+        if span < 2 or (width, height) == state["size"]:
+            return
+
+        state["drawing"] = True
+        try:
+            canvas.delete("gradient")
+            for step in range(span):
+                color = _mix(canvas, stops, step / (span - 1))
+                if horizontal:
+                    canvas.create_line(step, 0, step, height, fill=color, tags="gradient")
+                else:
+                    canvas.create_line(0, step, width, step, fill=color, tags="gradient")
+            state["size"] = (width, height)
+        finally:
+            state["drawing"] = False
+        # Blend once the layout has settled: during this handler the children
+        # may not have been positioned yet, and we need their real positions.
+        schedule_blend()
+
+    # Bind on the canvas, not the frame: the canvas is sized by the placer a
+    # moment after the frame resizes, so a frame-level handler would still see
+    # a 1x1 canvas and draw nothing. after_idle covers the very first layout.
+    canvas.bind("<Configure>", redraw, add="+")
+    # Children moving (a screen switch, a list rebuild) changes what sits
+    # where, so re-blend when the container itself is reconfigured too.
+    frame.bind("<Configure>", lambda _e: schedule_blend(), add="+")
+    canvas.after_idle(redraw)
+    return canvas
+
+
+def _blend(host, stops, horizontal, elements):
+    """Repaint descendants to match the gradient where they sit."""
+    for element in elements:
+        widget = element.widget
+        if widget is None or not widget.winfo_exists():
+            continue
+        if not element.attr("background_color") and widget.winfo_class() in _BLENDABLE:
+            if horizontal:
+                offset = (widget.winfo_rootx() + widget.winfo_width() / 2) - host.winfo_rootx()
+                span = host.winfo_width()
+            else:
+                offset = (widget.winfo_rooty() + widget.winfo_height() / 2) - host.winfo_rooty()
+                span = host.winfo_height()
+            color = _mix(host, stops, offset / max(span - 1, 1))
+
+            # One style per element, reconfigured in place: making a new style
+            # on every redraw would leak a style per resize event.
+            if element._blend_style is None:
+                element._blend_style = f"minuiBlend{next(_style_ids)}.{widget.winfo_class()}"
+            ttk.Style(master=widget).configure(element._blend_style, background=color)
+            widget.configure(style=element._blend_style)
+        _blend(host, stops, horizontal, element.children)
+
+
 class Element:
     """Base class for everything that can appear in the markup."""
 
     # True when children are a template to be stamped out per item (<List>)
     # rather than widgets built once. The App skips them when indexing ids.
     TEMPLATE_CHILDREN = False
+
+    # Attributes this component renamed, old -> new. The parser refuses the
+    # old spelling rather than ignoring it. See RENAMED_IN_V3 for the ones
+    # that apply to every component.
+    RENAMED = {}
 
     def __init__(self, attrs, text="", children=None):
         self.attrs = attrs
@@ -83,6 +236,7 @@ class Element:
         self.widget = None     # the tkinter widget, once build() has run
         self.row_item = NO_ROW # the <List> item this element was rendered for
         self.row_index = None
+        self._blend_style = None   # style used to blend into a gradient
 
     # --- helpers available to every element -------------------------------
     @property
@@ -129,12 +283,27 @@ class Element:
         if not options:
             return widget
         name = f"minui{next(_style_ids)}.{base}"
-        ttk.Style().configure(name, **options)
+        # Always bind the Style to this widget: ttk.Style() with no master
+        # falls back to tkinter's default root, which can be a destroyed one.
+        ttk.Style(master=widget).configure(name, **options)
         widget.configure(style=name)
         return widget
 
+    def attach_gradient_if_asked(self, frame):
+        """Give `frame` a gradient background when this element asks for one."""
+        spec = self.attr("background_gradient")
+        if not spec:
+            return None
+        return attach_gradient(
+            frame,
+            spec,
+            self.attr("gradient_direction") == "horizontal",
+            self.children,
+            owner=type(self).__name__,
+        )
+
     def handler(self, name):
-        """Look up an `onClick="save"` style attribute in the app's handlers."""
+        """Look up an `on_click="save"` style attribute in the app's handlers."""
         key = self.attrs.get(name)
         if not key:
             return None
@@ -195,6 +364,7 @@ class _Stack(Element):
     def build(self, parent):
         frame = ttk.Frame(parent, padding=_int(self.attr("padding"), 4))
         self.style_with(frame, "TFrame", self.colors(foreground=None))
+        self.attach_gradient_if_asked(frame)
         spacing = _int(self.attr("spacing"), 4)
         fill = tk.X if self.side == tk.TOP else tk.Y
 
@@ -227,22 +397,40 @@ class HorizontalStack(_Stack):
 # ---------------------------------------------------------------------------
 
 class Text(Element):
-    """<Text>hello</Text> - a static label."""
+    """<Text>hello</Text> - a static label.
+
+    wrap="420" wraps the text at that many pixels. It was called width before
+    v3.0, which clashed with <TextField width="24">, counted in characters.
+    """
+
+    RENAMED = {"width": "wrap"}
 
     def build(self, parent):
-        self.var = tk.StringVar(value=self.attr("value", self.text))
+        self.var = tk.StringVar(master=parent, value=self.attr("value", self.text))
         label = ttk.Label(
             parent,
             textvariable=self.var,
-            wraplength=_int(self.attr("width"), 0) or 0,
+            wraplength=_int(self.attr("wrap"), 0) or 0,
         )
         self.style_with(label, "TLabel", self.colors())
+
         size = _int(self.attr("size"))
-        if size or _bool(self.attr("bold")):
-            label.configure(
-                font=("TkDefaultFont", size or 12,
-                      "bold" if _bool(self.attr("bold")) else "normal")
-            )
+        bold = _bool(self.attr("bold"))
+        if size or bold:
+            # Start from the platform's own default font and change only what
+            # was asked for. Writing ("TkDefaultFont", size, "bold") instead
+            # would be wrong: the first item of a font tuple is a font FAMILY,
+            # and "TkDefaultFont" is the name of a font, not a family - so Tk
+            # falls back to whatever family it likes, differently per platform.
+            # Copying also leaves the real TkDefaultFont alone; configuring it
+            # would restyle every default-font widget in the app.
+            font = tkfont.nametofont("TkDefaultFont", root=label).copy()
+            if size:
+                font.configure(size=size)
+            if bold:
+                font.configure(weight="bold")
+            self._font = font          # the widget keeps only a name; hold the object
+            label.configure(font=font)
         self.widget = label
         return label
 
@@ -254,10 +442,10 @@ class Text(Element):
 
 
 class Button(Element):
-    """<Button onClick="save">Save</Button>"""
+    """<Button on_click="save">Save</Button>"""
 
     def build(self, parent):
-        on_click = self.handler("onClick")
+        on_click = self.handler("on_click")
         button = ttk.Button(
             parent,
             text=self.attr("label", self.text),
@@ -280,7 +468,7 @@ class TextField(Element):
     """<TextField id="name" placeholder="Your name"/>"""
 
     def build(self, parent):
-        self.var = tk.StringVar(value=self.attr("value", ""))
+        self.var = tk.StringVar(master=parent, value=self.attr("value", ""))
         entry = ttk.Entry(
             parent,
             textvariable=self.var,
@@ -290,53 +478,79 @@ class TextField(Element):
 
         # An Entry's background option is called "fieldbackground".
         self.style_with(entry, "TEntry", self.colors(background="fieldbackground"))
+        self.widget = entry
         # The placeholder greys the text out, so remember what to restore.
         self._text_color = self.attr("foreground_color") or "black"
 
-        placeholder = self.attr("placeholder")
-        if placeholder and not self.var.get():
-            # A hand-rolled placeholder: grey text that clears on focus.
-            entry.insert(0, placeholder)
-            entry.configure(foreground="grey")
+        # Whether the grey placeholder is what is currently on screen. This is
+        # a flag rather than a comparison against the text, so that someone who
+        # types the placeholder wording verbatim still reads back as that text
+        # instead of as an empty field.
+        self._placeholder = self.attr("placeholder") or None
+        self._showing_placeholder = False
+        if self._placeholder and not self.var.get():
+            self._show_placeholder()
+        if self._placeholder:
+            entry.bind("<FocusIn>", lambda _e: self._clear_placeholder())
+            entry.bind("<FocusOut>", lambda _e: self._restore_placeholder())
 
-            def on_focus_in(_event):
-                if self.var.get() == placeholder:
-                    self.var.set("")
-                    entry.configure(foreground=self._text_color)
-
-            def on_focus_out(_event):
-                if not self.var.get():
-                    self.var.set(placeholder)
-                    entry.configure(foreground="grey")
-
-            entry.bind("<FocusIn>", on_focus_in)
-            entry.bind("<FocusOut>", on_focus_out)
-            self._placeholder = placeholder
-        else:
-            self._placeholder = None
-
-        on_change = self.handler("onChange")
+        on_change = self.handler("on_change")
         if on_change:
             self.var.trace_add("write", lambda *_: self.invoke(on_change))
 
-        self.widget = entry
         return entry
 
+    # --- placeholder plumbing ---------------------------------------------
+    def _show_placeholder(self):
+        # The flag is set first: writing the variable fires on_change, and the
+        # handler must already see this as an empty field.
+        self._showing_placeholder = True
+        self.var.set(self._placeholder)
+        self.widget.configure(foreground="grey")
+
+    def _clear_placeholder(self):
+        if self._showing_placeholder:
+            self._showing_placeholder = False
+            self.var.set("")
+            self.widget.configure(foreground=self._text_color)
+
+    def _restore_placeholder(self):
+        if self._placeholder and not self.var.get():
+            self._show_placeholder()
+
+    def _has_focus(self):
+        try:
+            return self.widget.focus_get() is self.widget
+        except Exception:
+            return False
+
+    # --- value protocol ---------------------------------------------------
     def get_value(self):
-        value = self.var.get()
-        return "" if value == self._placeholder else value
+        return "" if self._showing_placeholder else self.var.get()
 
     def set_value(self, value):
-        self.var.set(str(value))
+        text = str(value)
+        if not text and self._placeholder and not self._has_focus():
+            self._show_placeholder()
+            return
+        self._showing_placeholder = False
+        self.var.set(text)
         self.widget.configure(foreground=self._text_color)
 
 
 class CheckBox(Element):
-    """<CheckBox id="agree" checked="true">I agree</CheckBox>"""
+    """<CheckBox id="agree" value="true">I agree</CheckBox>
+
+    value="true" starts it ticked. It was called checked before v3.0; value
+    is what <Text> and <TextField> already used, and what app.get()/app.set()
+    read and write.
+    """
+
+    RENAMED = {"checked": "value"}
 
     def build(self, parent):
-        self.var = tk.BooleanVar(value=_bool(self.attr("checked")))
-        on_change = self.handler("onChange")
+        self.var = tk.BooleanVar(master=parent, value=_bool(self.attr("value")))
+        on_change = self.handler("on_change")
         box = ttk.Checkbutton(
             parent,
             text=self.attr("label", self.text),
@@ -414,7 +628,7 @@ class List(Element):
         <List for="guests" spacing="4" empty="Nobody yet.">
           <HorizontalStack>
             <Text>{index}. {item}</Text>
-            <Button onClick="remove_guest">Remove</Button>
+            <Button on_click="remove_guest">Remove</Button>
           </HorizontalStack>
         </List>
 
@@ -463,6 +677,9 @@ class List(Element):
         if key in self.app.data:
             self.app.data[key] = self._items
         self._render()
+        # An <If> may be watching this list; it cannot see the change itself.
+        if self.app.conditionals:
+            self.app.refresh()
 
     def items(self):
         return list(self._items)
@@ -540,7 +757,55 @@ class List(Element):
         self.set_items(value)
 
 
-class Screen(Element):
+class _Collapsible:
+    """Show/hide helper shared by <Screen> and <If>.
+
+    Hiding has to remove the wrapper frame from the layout entirely, otherwise
+    an empty frame (and its parent's padding around it) still takes up room.
+    So we remember the pack options and the sibling we sat before, and restore
+    both on show - which is what keeps a screen in its original position
+    instead of being re-appended at the bottom.
+    """
+
+    def _capture_place(self):
+        """Record where we sit. Only valid while we are packed."""
+        if getattr(self, "_pack_options", None) is not None:
+            return
+        info = dict(self.outer.pack_info())
+        info.pop("in", None)
+        self._pack_options = info
+        self._siblings = list(self.outer.master.pack_slaves())
+
+    def _next_packed_sibling(self):
+        """The first sibling after us that is currently on screen, if any."""
+        try:
+            position = self._siblings.index(self.outer)
+        except ValueError:
+            return None
+        for sibling in self._siblings[position + 1:]:
+            if sibling.winfo_exists() and sibling.winfo_manager() == "pack":
+                return sibling
+        return None
+
+    def show(self):
+        self._capture_place()
+        self.inner.pack(fill=tk.BOTH, expand=True)
+        if not self.outer.winfo_manager():
+            before = self._next_packed_sibling()
+            options = dict(self._pack_options)
+            if before is not None:
+                options["before"] = before
+            self.outer.pack(**options)
+        self.visible = True
+
+    def hide(self):
+        self._capture_place()
+        self.inner.pack_forget()
+        self.outer.pack_forget()      # leave the layout completely
+        self.visible = False
+
+
+class Screen(_Collapsible, Element):
     """A named group of elements that can be shown or hidden as a unit.
 
         <App>
@@ -573,6 +838,7 @@ class Screen(Element):
         background = self.colors(foreground=None)
         self.style_with(self.outer, "TFrame", background)
         self.style_with(self.inner, "TFrame", background)
+        self.attach_gradient_if_asked(self.inner)
 
         side = tk.LEFT if self.attr("direction") == "horizontal" else tk.TOP
         spacing = _int(self.attr("spacing"), 4)
@@ -587,6 +853,7 @@ class Screen(Element):
             )
 
         self.visible = False
+        self._pack_options = None
         self.widget = self.outer
         return self.outer
 
@@ -594,19 +861,172 @@ class Screen(Element):
     def name(self):
         return self.attr("name")
 
-    def show(self):
-        self.inner.pack(fill=tk.BOTH, expand=True)
-        # Only claim leftover space while we are the screen on display.
-        self.outer.pack_configure(fill=tk.BOTH, expand=True)
-        self.visible = True
-
-    def hide(self):
-        self.inner.pack_forget()
-        self.outer.pack_configure(expand=False)
-        self.visible = False
-
     def get_value(self):
         """True when this screen is the one on display."""
+        return self.visible
+
+
+class Scroll(Element):
+    """Makes the elements nested inside it scrollable.
+
+        <Scroll height="200">
+          <VerticalStack> ...lots of content... </VerticalStack>
+        </Scroll>
+
+    tkinter cannot scroll an ordinary frame, so this is the standard recipe:
+    a Canvas that *can* scroll, holding a frame that holds your elements. The
+    frame's size drives the canvas's scrollregion, and the canvas's width is
+    pushed back onto the frame so content fills the width instead of being
+    clipped to its natural size.
+
+    Vertical only - that covers the usual case and keeps the recipe readable.
+    """
+
+    def build(self, parent):
+        frame = ttk.Frame(parent)
+        background = self.colors(foreground=None)
+
+        self.canvas = tk.Canvas(
+            frame,
+            height=_int(self.attr("height"), 200),
+            highlightthickness=0,          # no focus ring around the viewport
+            borderwidth=0,
+        )
+        if "background" in background:
+            self.canvas.configure(background=background["background"])
+
+        scrollbar = ttk.Scrollbar(frame, orient=tk.VERTICAL, command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=scrollbar.set)
+
+        self.inner = ttk.Frame(self.canvas, padding=_int(self.attr("padding"), 0))
+        self.style_with(self.inner, "TFrame", background)
+        window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+
+        spacing = _int(self.attr("spacing"), 4)
+        for child in self.children:
+            child.build(self.inner).pack(
+                side=tk.TOP,
+                pady=spacing,
+                fill=tk.BOTH if _bool(child.attr("expand")) else tk.X,
+                expand=_bool(child.attr("expand")),
+            )
+
+        # Content grew or shrank -> tell the canvas how far it may scroll.
+        self.inner.bind(
+            "<Configure>",
+            lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")),
+        )
+        # Viewport resized -> make the content match its width.
+        self.canvas.bind(
+            "<Configure>",
+            lambda e: self.canvas.itemconfigure(window, width=e.width),
+        )
+
+        # Wheel scrolling, bound only while the pointer is over this canvas so
+        # two Scrolls on one screen do not fight over the wheel.
+        self.canvas.bind("<Enter>", lambda _e: self.canvas.bind_all("<MouseWheel>", self._on_wheel))
+        self.canvas.bind("<Leave>", lambda _e: self.canvas.unbind_all("<MouseWheel>"))
+        # The wheel binding is global, so drop it when this canvas goes away.
+        self.canvas.bind("<Destroy>", lambda _e: self.canvas.unbind_all("<MouseWheel>"))
+
+        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.widget = frame
+        return frame
+
+    def _on_wheel(self, event):
+        # Windows reports deltas in multiples of 120; macOS reports small ints.
+        step = -event.delta
+        if abs(event.delta) >= 120:
+            step = int(step / 120)
+        self.canvas.yview_scroll(step, "units")
+
+    def scroll_to_top(self):
+        self.canvas.yview_moveto(0)
+
+    def scroll_to_bottom(self):
+        self.canvas.yview_moveto(1)
+
+
+class If(_Collapsible, Element):
+    """Shows or hides what is nested inside it, based on another value.
+
+        <CheckBox id="vip">VIP guest</CheckBox>
+        <If value="vip">
+          <Text>Only VIPs see this.</Text>
+        </If>
+
+    `value` names either an element id or a key in the App's `data`. The
+    content shows when that value is truthy; add invert="true" to flip it.
+
+    When `value` names a control that holds a tk variable (a TextField or a
+    CheckBox), the If re-checks itself automatically as that control changes.
+    Otherwise call app.refresh() after changing the underlying data.
+    """
+
+    def build(self, parent):
+        if not self.attr("value"):
+            raise KeyError('<If> needs a value="..." naming an element id or a data key')
+
+        self.outer = ttk.Frame(parent)
+        self.inner = ttk.Frame(self.outer, padding=_int(self.attr("padding"), 0))
+        background = self.colors(foreground=None)
+        self.style_with(self.outer, "TFrame", background)
+        self.style_with(self.inner, "TFrame", background)
+
+        spacing = _int(self.attr("spacing"), 4)
+        for child in self.children:
+            child.build(self.inner).pack(
+                side=tk.TOP,
+                pady=spacing,
+                fill=tk.BOTH if _bool(child.attr("expand")) else tk.X,
+                expand=_bool(child.attr("expand")),
+            )
+
+        self.visible = False
+        self._pack_options = None
+        self.widget = self.outer
+        # The App refreshes every <If> once the whole tree is built, because
+        # the value we depend on may belong to an element built after us.
+        self.app.conditionals.append(self)
+        return self.outer
+
+    def bind_source(self):
+        """Follow the source control's variable, when it has one."""
+        source = self.app.by_id.get(self.attr("value"))
+        variable = getattr(source, "var", None)
+        if variable is not None:
+            variable.trace_add("write", lambda *_: self.refresh())
+
+    def current_value(self):
+        name = self.attr("value")
+        if name in self.app.by_id:
+            return self.app.by_id[name].get_value()
+        if name in self.app.data:
+            return self.app.data[name]
+        ids = ", ".join(sorted(self.app.by_id)) or "(none)"
+        keys = ", ".join(sorted(self.app.data)) or "(none)"
+        raise KeyError(
+            f'<If value="{name}"> matches no element id and no data key; '
+            f"ids: {ids}; data keys: {keys}"
+        )
+
+    def refresh(self):
+        """Re-check the value and show or hide accordingly."""
+        # Tk writes to variables while tearing a window down, which would run
+        # this against widgets that no longer exist.
+        try:
+            if not self.outer.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        showing = bool(self.current_value())
+        if _bool(self.attr("invert")):
+            showing = not showing
+        self.show() if showing else self.hide()
+
+    def get_value(self):
+        """True when the content is on display."""
         return self.visible
 
 
@@ -624,4 +1044,6 @@ ELEMENTS = {
     "Image": Image,
     "List": List,
     "Screen": Screen,
+    "Scroll": Scroll,
+    "If": If,
 }

@@ -4,7 +4,7 @@
       <VerticalStack>
         <Text>What is your name?</Text>
         <TextField id="name"/>
-        <Button onClick="greet">Greet</Button>
+        <Button on_click="greet">Greet</Button>
       </VerticalStack>
     </App>
 
@@ -20,13 +20,15 @@ from .parser import MarkupError, parse, parse_file
 from .elements import (
     ELEMENTS, Element,
     VerticalStack, HorizontalStack,
-    Text, Button, TextField, CheckBox, Image, List, Screen,
+    Text, Button, TextField, CheckBox, Image, List, Screen, Scroll, If,
 )
+
+from . import testing          # import minui.testing in your tests
 
 __all__ = [
     "App", "parse", "parse_file", "MarkupError",
-    "Element", "ELEMENTS",
+    "Element", "ELEMENTS", "testing",
     "VerticalStack", "HorizontalStack",
-    "Text", "Button", "TextField", "CheckBox", "Image", "List", "Screen",
+    "Text", "Button", "TextField", "CheckBox", "Image", "List", "Screen", "Scroll", "If",
 ]
-__version__ = "0.1.0"
+__version__ = "3.0.0"

@@ -24,6 +24,9 @@ GUESTS = [
     {"name": "Alan Turing", "seat": 2},
 ]
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+MARKUP = os.path.join(HERE, "demo.xml")
+
 
 def show_guests(app):
     """Switching screens is one call; it hides whichever screen was showing."""
@@ -81,22 +84,37 @@ def _report(app, message):
     app.set("status", f"{message} {count} guest{'' if count == 1 else 's'}.")
 
 
-if __name__ == "__main__":
-    here = os.path.dirname(os.path.abspath(__file__))
-    os.chdir(here)          # so <Image src="logo.png"> would resolve
+# Every handler the markup names, in one place so that anything building this
+# app - including the tests - wires it up the same way.
+HANDLERS = {
+    "show_guests": show_guests,
+    "show_about": show_about,
+    "on_name_typed": on_name_typed,
+    "on_vip_toggled": on_vip_toggled,
+    "add_guest": add_guest,
+    "remove_guest": remove_guest,
+    "on_arrival": on_arrival,
+}
+
+
+def create_app(guests=None):
+    """Build the demo app, ready to run() or build().
+
+    `guests` replaces the starting guest list, which is what the tests use to
+    begin from a known state. It is copied, so an app can add and remove
+    guests without editing the list it was handed.
+    """
+    if guests is None:
+        guests = GUESTS
     app = App.from_file(
-        os.path.join(here, "demo.xml"),
-        handlers={
-            "show_guests": show_guests,
-            "show_about": show_about,
-            "on_name_typed": on_name_typed,
-            "on_vip_toggled": on_vip_toggled,
-            "add_guest": add_guest,
-            "remove_guest": remove_guest,
-            "on_arrival": on_arrival,
-        },
-        data={"guests": GUESTS},
+        MARKUP,
+        handlers=HANDLERS,
+        data={"guests": [dict(guest) for guest in guests]},
     )
     # Screens start hidden, so pick the one to open on.
     app.show_screen("Guests")
-    app.run()
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run()

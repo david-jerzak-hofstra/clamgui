@@ -17,32 +17,32 @@
         <!-- Selected Files List -->
         <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
           <HorizontalStack>
-            <Text id="label" width="320" expand="true">{path}</Text>
-            <Button onClick="remove_file_to_scan">Remove</Button>
+            <Text id="label" expand="true">{path}</Text>
+            <Button on_click="remove_file_to_scan">Remove</Button>
           </HorizontalStack>
         </List>
 
         <!-- Change File List Buttons -->
         <HorizontalStack background_color="#ffffff">
-          <Button onClick="add_file" background_color="#ffffff">Add File</Button>
-          <Button onClick="add_folder" background_color="#ffffff">Add Folder</Button>
-          <Button onClick="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
+          <Button on_click="add_file" background_color="#ffffff">Add File</Button>
+          <Button on_click="add_folder" background_color="#ffffff">Add Folder</Button>
+          <Button on_click="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
         </HorizontalStack>
 
         <!-- Virus Scanner Selection Radio Buttons -->
         <HorizontalStack background_color="#ffffff">
           <VerticalStack expand="true" background_color="#ffffff"/>
           <VerticalStack background_color="#ffffff">
-            <CheckBox id="clamav_checkbox" checked="true" onChange="clamav_selected" foreground_color="#000000" background_color="#ffffff">ClamAV (Local)</CheckBox>
-            <CheckBox id="virustotal_checkbox" onChange="virustotal_selected" foreground_color="#000000" background_color="#ffffff">VirusTotal (Cloud)</CheckBox>
-            <CheckBox id="both_checkbox" onChange="both_selected" foreground_color="#000000" background_color="#ffffff">Both</CheckBox>
+            <CheckBox id="clamav_checkbox" value="true" on_change="clamav_selected" foreground_color="#000000" background_color="#ffffff">ClamAV (Local)</CheckBox>
+            <CheckBox id="virustotal_checkbox" on_change="virustotal_selected" foreground_color="#000000" background_color="#ffffff">VirusTotal (Cloud)</CheckBox>
+            <CheckBox id="both_checkbox" on_change="both_selected" foreground_color="#000000" background_color="#ffffff">Both</CheckBox>
           </VerticalStack>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
         <!-- Change Screen Buttons -->
-        <Button onClick="scan_files" background_color="#ffffff">Scan</Button>
-        <Button onClick="open_settings" background_color="#ffffff">Settings</Button>
+        <Button on_click="scan_files" background_color="#ffffff">Scan</Button>
+        <Button on_click="open_settings" background_color="#ffffff">Settings</Button>
 
       </VerticalStack>
 
@@ -74,7 +74,7 @@
         <!-- ClamScan Path -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <TextField id="clamscan_path" placeholder="/usr/bin/clamscan" width="24" onChange="on_clamscan_path_typed"
+          <TextField id="clamscan_path" placeholder="/usr/bin/clamscan" width="24" on_change="on_clamscan_path_typed"
                      foreground_color="#1e1e2e" background_color="#ffffff"/>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
@@ -98,7 +98,7 @@
         <!-- Update ClamAV Database Button -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Button onClick="update_clamav_database" background_color="#ffffff">Update</Button>
+          <Button on_click="update_clamav_database" background_color="#ffffff">Update</Button>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
@@ -121,14 +121,14 @@
         <!-- VirusTotal API Key Text Box -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <TextField id="virustotal_api_key" placeholder="API Key" width="24" onChange="on_virustotal_api_key_typed"
+          <TextField id="virustotal_api_key" placeholder="API Key" width="24" on_change="on_virustotal_api_key_typed"
                      foreground_color="#1e1e2e" background_color="#ffffff"/>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
         <Gap background_color="#ffffff"/>
 
-        <Button onClick="home_selected" background_color="#ffffff">Home</Button>
+        <Button on_click="home_selected" background_color="#ffffff">Home</Button>
 
       </VerticalStack>
 
@@ -155,22 +155,22 @@
           <VerticalStack>
             <HorizontalStack>
               <VerticalStack expand="true"/>
-              <Text id="path_label" width="320" expand="true">{path}</Text>
+              <Text id="path_label" expand="true">{path}</Text>
               <VerticalStack expand="true"/>
             </HorizontalStack>
 
             <HorizontalStack>
               <VerticalStack expand="true"/>
-              <Text id="clamav_score" width="320" expand="true">ClamAV: {clamav_detected}</Text>
-              <Text id="virustotal_score" width="320" expand="true">VirusTotal: {virustotal_score}</Text>
+              <Text id="clamav_score" expand="true">ClamAV: {clamav_detected}</Text>
+              <Text id="virustotal_score" expand="true">VirusTotal: {virustotal_score}</Text>
               <VerticalStack expand="true"/>
             </HorizontalStack>
 
             <HorizontalStack>
               <VerticalStack expand="true"/>
-              <Button onClick="accept_threat">Accept</Button>
-              <Button onClick="remove_threat">Remove</Button>
-              <Button onClick="locate_threat">Locate</Button>
+              <Button on_click="accept_threat">Accept</Button>
+              <Button on_click="remove_threat">Remove</Button>
+              <Button on_click="locate_threat">Locate</Button>
               <VerticalStack expand="true"/>
             </HorizontalStack>
           </VerticalStack>
@@ -179,7 +179,7 @@
 
         <Gap background_color="#ffffff"/>
 
-        <Button onClick="home_selected" background_color="#ffffff">Home</Button>
+        <Button on_click="home_selected" background_color="#ffffff">Home</Button>
 
       </VerticalStack>
 

@@ -13,7 +13,7 @@ Typical use:
 import tkinter as tk
 from tkinter import ttk
 
-from .elements import Screen
+from .elements import Screen, attach_gradient
 from .parser import parse, parse_file
 
 
@@ -26,6 +26,7 @@ class App:
         self.data = data if data is not None else {}   # lists for <List for="...">
         self.by_id = {}          # id attribute -> Element
         self.screens = {}        # name attribute -> Screen element
+        self.conditionals = []   # every <If>, refreshed together
         self.window = None
         self._container = None
         self._pending_screen = None   # show_screen() called before build()
@@ -61,6 +62,22 @@ class App:
         except KeyError:
             known = ", ".join(sorted(self.by_id)) or "(none)"
             raise KeyError(f'no element with id "{element_id}"; ids in use: {known}')
+
+    # --- conditionals -------------------------------------------------------
+    def refresh(self):
+        """Re-check every <If> and show or hide its content.
+
+        <If> follows TextFields and CheckBoxes by itself. Call this after
+        changing something it cannot watch, such as a list in `data`.
+        """
+        alive = []
+        for conditional in self.conditionals:
+            # Rows rebuilt by a <List> leave destroyed widgets behind.
+            if not conditional.outer.winfo_exists():
+                continue
+            conditional.refresh()
+            alive.append(conditional)
+        self.conditionals = alive
 
     # --- screens ----------------------------------------------------------
     def show_screen(self, name):
@@ -131,7 +148,7 @@ class App:
         # ignores background_color on them, while "clam" honors it everywhere.
         theme = self.config.get("theme")
         if theme:
-            style = ttk.Style()
+            style = ttk.Style(master=self.window)
             if theme not in style.theme_names():
                 raise ValueError(
                     f'<App theme="{theme}"> is not available here; '
@@ -151,8 +168,18 @@ class App:
                 ) from None
             self.window.configure(background=background)
             style_name = "minuiApp.TFrame"
-            ttk.Style().configure(style_name, background=background)
+            ttk.Style(master=self.window).configure(style_name, background=background)
             container.configure(style=style_name)
+
+        gradient = self.config.get("background_gradient")
+        if gradient:
+            attach_gradient(
+                container,
+                gradient,
+                self.config.get("gradient_direction") == "horizontal",
+                self.roots,
+                owner="<App>",
+            )
 
         container.pack(fill=tk.BOTH, expand=True)
 
@@ -161,6 +188,12 @@ class App:
             root.build(container).pack(fill=tk.BOTH, expand=True)
 
         self._container = container
+
+        # Every <If> waits until the whole tree exists, because the value it
+        # depends on may live in an element built after it.
+        for conditional in self.conditionals:
+            conditional.bind_source()
+        self.refresh()
 
         # Screens are hidden until someone picks one.
         for screen in self.screens.values():
@@ -174,7 +207,9 @@ class App:
         self._fit_to_contents()
         self.window.lift()
         self.window.attributes("-topmost", True)
-        self.window.after(100, lambda: self.window.attributes("-topmost", False))
+        # Guarded: a window closed within the delay would otherwise make this
+        # callback fire on a destroyed widget and print a Tcl error.
+        self.window.after(100, self._drop_topmost)
 
         return self.window
 
@@ -199,6 +234,15 @@ class App:
             return
         for child in element.children:
             self._register(child)
+
+    def _drop_topmost(self):
+        # The window may already be gone - another App's root can keep the Tcl
+        # interpreter alive long enough for this to fire after our destroy().
+        try:
+            if self.window is not None and self.window.winfo_exists():
+                self.window.attributes("-topmost", False)
+        except tk.TclError:
+            pass
 
     def _fit_to_contents(self):
         """Grow the window if what is on display needs more room than it has."""

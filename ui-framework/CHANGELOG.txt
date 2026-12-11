@@ -1,0 +1,84 @@
+minui changelog
+===============
+
+
+New in v3.0
+-----------
+
+BREAKING: handler attributes are now snake_case.
+
+  The three components that take handlers changed, and only those three:
+
+      <Button>      onClick   ->  on_click
+      <TextField>   onChange  ->  on_change
+      <CheckBox>    onChange  ->  on_change
+
+  Why: the attribute vocabulary was half camelCase and half snake_case.
+  Colors were already foreground_color and background_color, and handlers
+  point at Python functions, which are snake_case by convention. Having
+  both spellings in one line of markup is a detail students had to memorise
+  rather than reason about:
+
+      <CheckBox id="vip" onChange="on_vip_toggled" background_color="#eee">
+
+  Everything is snake_case now, so there is one rule instead of two.
+
+  Migrating: rename the attribute in your markup. Nothing else changes -
+  the handlers dict, the function signatures, and the (app) / (app, item)
+  calling convention are all untouched.
+
+      <Button onClick="save">Save</Button>        # before
+      <Button on_click="save">Save</Button>       # after
+
+  The old spellings are not silently ignored. Using one is an error when
+  the app is built, naming the attribute and its replacement:
+
+      Button: "onClick" was renamed to "on_click" in minui v3.0, so this
+      handler would never run. Write on_click="save" instead; see
+      CHANGELOG.txt
+
+  That is deliberate. An ignored handler attribute is a button that does
+  nothing when clicked, which is the hardest kind of mistake to track down.
+  onSelect is refused the same way, though no component has taken it since
+  <List> became a repeating container.
+
+
+BREAKING: <Text width> is now <Text wrap>.
+
+      <Text width="420">long text...</Text>     # before
+      <Text wrap="420">long text...</Text>      # now
+
+  Why: it was never a width. It sets the pixel column the text wraps at,
+  and the element is as wide as its container regardless. Worse, the same
+  attribute name meant something else one line away - <TextField width="24">
+  is counted in characters, not pixels - so the two could not both be read
+  the obvious way.
+
+  <TextField width> and <Image width> are unchanged. Only <Text> renamed.
+
+  Migrating: rename the attribute. The value and behaviour are identical.
+
+
+BREAKING: <CheckBox checked> is now <CheckBox value>.
+
+      <CheckBox checked="true">I agree</CheckBox>     # before
+      <CheckBox value="true">I agree</CheckBox>       # now
+
+  Why: every other component states its starting content with value -
+  <Text value="...">, <TextField value="..."> - and app.get()/app.set()
+  read and write a checkbox's value, not its "checked". The odd one out
+  cost a lookup every time.
+
+  Migrating: rename the attribute. true/false are unchanged.
+
+
+v0.1.0
+------
+
+  First release: the markup parser, the App, and the element set -
+  VerticalStack, HorizontalStack, Text, Button, TextField, CheckBox, Image,
+  List, Screen, Scroll and If - plus minui.testing for driving an app from
+  a test.
+
+  (The version jumps straight from 0.1.0 to 3.0; there were no 1.x or 2.x
+  releases.)

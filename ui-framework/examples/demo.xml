@@ -6,50 +6,62 @@
   <VerticalStack background_color="#1e1e2e" spacing="2">
     <Text size="16" bold="true" foreground_color="#f5f5ff" background_color="#1e1e2e">minui demo</Text>
     <HorizontalStack background_color="#1e1e2e" spacing="6">
-      <Button onClick="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Guests</Button>
-      <Button onClick="show_about" foreground_color="#1e1e2e" background_color="#c7b3e8">About</Button>
+      <Button id="nav_guests" on_click="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Guests</Button>
+      <Button id="nav_about" on_click="show_about" foreground_color="#1e1e2e" background_color="#c7b3e8">About</Button>
     </HorizontalStack>
   </VerticalStack>
 
   <!-- Screens start hidden; demo.py calls app.show_screen("Guests") on start. -->
   <Screen name="Guests" background_color="#1e1e2e" spacing="5">
 
-    <!-- Reading a control: onChange fires on every keystroke, the handler
+    <!-- Reading a control: on_change fires on every keystroke, the handler
          reads the field with app.get() and writes a label with app.set(). -->
     <HorizontalStack background_color="#1e1e2e" spacing="6">
       <Text foreground_color="#f5f5ff" background_color="#1e1e2e">Name</Text>
       <TextField id="name" placeholder="Ada Lovelace" width="24"
-                 onChange="on_name_typed"
+                 on_change="on_name_typed"
                  foreground_color="#1e1e2e" background_color="#eef3ff"/>
     </HorizontalStack>
     <Text id="greeting" foreground_color="#9ad0ec" background_color="#1e1e2e">Start typing a name...</Text>
 
-    <CheckBox id="vip" onChange="on_vip_toggled"
+    <CheckBox id="vip" on_change="on_vip_toggled"
               foreground_color="#f5f5ff" background_color="#1e1e2e">VIP guest</CheckBox>
-    <Button onClick="add_guest" foreground_color="#1e1e2e" background_color="#a6e3a1">Add guest</Button>
+    <!-- <If> shows its content while the named value is truthy. It follows
+         the checkbox by itself, so no handler is involved. -->
+    <If value="vip">
+      <Text id="vip_note" foreground_color="#f9e2af" background_color="#1e1e2e">VIPs are marked with a star.</Text>
+    </If>
+
+    <Button id="add" on_click="add_guest" foreground_color="#1e1e2e" background_color="#a6e3a1">Add guest</Button>
 
     <!-- <List> repeats whatever is nested inside it, once per item in the
          Python list named by for="guests". {name} and {seat} come from the
          dicts in that list; {index} is the row number. Each row's button is
          called with (app, item), so it knows which guest it belongs to. -->
     <Text bold="true" foreground_color="#f5f5ff" background_color="#1e1e2e">Guests</Text>
+    <Scroll id="guest_scroll" height="170" background_color="#1e1e2e">
     <List id="guests" for="guests" spacing="3" background_color="#1e1e2e"
           empty="No guests yet - add one above.">
       <HorizontalStack background_color="#2a2a3c" padding="4" spacing="8">
-        <Text id="label" width="250"
+        <Text id="label" wrap="250"
               foreground_color="#f5f5ff" background_color="#2a2a3c">{index}. {name} - seat {seat}</Text>
-        <CheckBox id="here" onChange="on_arrival"
+        <CheckBox id="here" on_change="on_arrival"
                   foreground_color="#f5f5ff" background_color="#2a2a3c">arrived</CheckBox>
-        <Button onClick="remove_guest" foreground_color="#1e1e2e" background_color="#f38ba8">Remove</Button>
+        <Button id="remove" on_click="remove_guest" foreground_color="#1e1e2e" background_color="#f38ba8">Remove</Button>
       </HorizontalStack>
     </List>
+    </Scroll>
 
   </Screen>
 
-  <Screen name="About" background_color="#1e1e2e" spacing="6">
-    <Text size="14" bold="true" foreground_color="#c7b3e8" background_color="#1e1e2e">About this demo</Text>
-    <Text width="420" foreground_color="#f5f5ff" background_color="#1e1e2e">This screen is a second &lt;Screen&gt;. Switching screens hides the other one, while the header above and the status line below live outside any screen, so they stay put.</Text>
-    <Button onClick="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Back to guests</Button>
+  <!-- background_gradient paints a gradient behind this screen's content.
+       The labels below deliberately leave background_color unset, so each is
+       repainted to match the gradient at its own height - Tk widgets are
+       never transparent, so that blending is what makes text sit on it. -->
+  <Screen name="About" background_gradient="#1e1e2e, #4a3a6a" spacing="6">
+    <Text size="14" bold="true" foreground_color="#c7b3e8">About this demo</Text>
+    <Text wrap="420" foreground_color="#f5f5ff">This screen is a second &lt;Screen&gt;, painted with a gradient. Switching screens hides the other one, while the header above and the status line below live outside any screen, so they stay put.</Text>
+    <Button on_click="show_guests" foreground_color="#1e1e2e" background_color="#9ad0ec">Back to guests</Button>
   </Screen>
 
   <!-- Also outside the screens, so it survives switching. -->
