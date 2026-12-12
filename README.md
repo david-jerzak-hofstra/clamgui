@@ -4,7 +4,7 @@ A GUI for [clamav](https://www.clamav.net/) and [virustotal](https://www.virusto
 
 ## Running It
 
-You must [install uv](https://docs.astral.sh/uv/getting-started/installation/) to run the project.
+You must [install uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or newer to run the project.
 
 Start the GUI by calling:
 
