@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 
 class FileReport:
@@ -16,7 +17,7 @@ class FileReport:
 
     def __init__(self, path : str):
         cleaned = path.strip()
-        abs_path = os.path.abspath(cleaned) if cleaned else ""
+        abs_path = str(Path(cleaned).expanduser().resolve()) if cleaned else ""
         self._path = abs_path if os.path.exists(abs_path) else ""
         self._is_directory = os.path.isdir(self._path) if self._path != "" else False
 

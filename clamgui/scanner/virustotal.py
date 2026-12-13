@@ -1,5 +1,5 @@
 import hashlib
-from pathlib import Path
+import os.path
 
 import vt.client as vt
 
@@ -53,13 +53,12 @@ class VirusTotal:
             file_report.vt_result = "Invalid API key"
             return
 
-        file_path = Path(file_report.get_path()).expanduser().resolve()
-        if not file_path.is_file():
+        file_path = file_report.get_path()
+        if file_path == "" or file_report.is_directory() or not os.path.exists(file_path):
             file_report.vt_detected = False
-            file_report.vt_result = "Missing file"
+            file_report.vt_result = "No file"
             return
 
-        file_path = str(file_path)
         file_hash = _sha256_file(file_path)
 
         try:
