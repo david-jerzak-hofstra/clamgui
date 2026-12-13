@@ -1,5 +1,9 @@
 import hashlib
+from pathlib import Path
+
 import vt.client as vt
+
+from clamgui.scanner.file_report import FileReport
 
 _EICAR_TEST_FILE_HASH : str = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"
 
@@ -43,25 +47,40 @@ class VirusTotal:
             print("Unable to create VirusTotal client using the provided API key.")
             self.close()
 
-    def scan_file(self, file_path : str) -> str:
+    def scan_file(self, file_report : FileReport):
         if self._client is None:
-            return "Invalid API key."
+            file_report.vt_detected = True
+            file_report.vt_result = "Invalid API key"
+            return
 
+        file_path = Path(file_report.get_path()).expanduser().resolve()
+        if not file_path.is_file():
+            file_report.vt_detected = False
+            file_report.vt_result = "Missing file"
+            return
+
+        file_path = str(file_path)
         file_hash = _sha256_file(file_path)
 
         try:
             # If the file was found in the VirusTotal database
-            return _file_scan_result_to_str(self._client.get_object(f"/files/{file_hash}").get("last_analysis_stats"))
+            file_report.vt_result = _file_scan_result_to_str(self._client.get_object(f"/files/{file_hash}")
+                                                             .get("last_analysis_stats"))
+            file_report.vt_detected = int(file_report.vt_result.split("/")[0]) > 0
         except vt.APIError as e:
             # Something went wrong while searching the database
             if e.code != "NotFoundError":
-                return "Error in database."
+                file_report.vt_detected = True
+                file_report.vt_result = "Error in database"
+                return
 
             # If the file was not found in the VirusTotal Database, scan it
             try:
                 with open(file_path, "rb") as f:
                     analysis = self._client.scan_file(f, wait_for_completion=True)
-                return _file_scan_result_to_str(analysis.get("stats"))
+                file_report.vt_result = _file_scan_result_to_str(analysis.get("stats"))
+                file_report.vt_detected = int(file_report.vt_result.split("/")[0]) > 0
             except vt.APIError:
                 # Something went wrong while scanning the file
-                return "Error in scan."
+                file_report.vt_detected = True
+                file_report.vt_result = "Error in scan"
