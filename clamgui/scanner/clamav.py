@@ -88,7 +88,7 @@ class ClamAV:
             return
 
         for i in range(len(scan_output)):
-            result = scan_output[i].rsplit(': ', 1)
+            result = scan_output[i].rsplit(": ", 1)
             if result[0] != file_reports[i].get_path(): # The file names should 100% match
                 file_reports[i].clamav_detected = True
                 file_reports[i].clamav_result = "FAILED"
