@@ -6,6 +6,12 @@ A GUI for [clamav](https://www.clamav.net/) and [virustotal](https://www.virusto
 
 You must [install uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or newer to run the project.
 
+You must also install ClamAV:
+
+* On Windows, [download and run the installer](https://www.clamav.net/downloads#collapseWindowsproduction).
+* On MacOS, [install Homebrew](https://brew.sh/) and run `brew install clamav`.
+* On Linux, [use your package manager](https://docs.clamav.net/manual/Installing/Packages.html).
+
 Start the GUI by calling:
 
 ```bash
