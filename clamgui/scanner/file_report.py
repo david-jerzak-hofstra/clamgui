@@ -6,8 +6,12 @@ class FileReport:
     _path : str
     _is_directory : bool
 
-    # Threat Info
+    # ClamAV Info
+    clamav_detected : bool
     clamav_result : str
+
+    # VirusTotal Info
+    vt_detected : bool
     vt_result : str
 
     def __init__(self, path : str):
@@ -15,7 +19,11 @@ class FileReport:
         abs_path = os.path.abspath(cleaned) if cleaned else ""
         self._path = abs_path if os.path.exists(abs_path) else ""
         self._is_directory = os.path.isdir(self._path) if self._path != "" else False
+
+        self.clamav_detected = False
         self.clamav_result = ""
+
+        self.vt_detected = False
         self.vt_result = ""
 
     def __hash__(self) -> int:
