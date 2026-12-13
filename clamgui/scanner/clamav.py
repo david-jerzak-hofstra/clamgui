@@ -1,0 +1,114 @@
+import os.path
+import shutil
+import subprocess
+from pathlib import Path
+
+from clamgui.scanner.file_report import FileReport
+
+# clamscan is expected to be in PATH by default, so just call "clamscan" instead of an absolute path if something fails
+_CLAMSCAN_DEFAULT_PATH : str = "clamscan"
+
+
+# TODO: FreshClam Update Database setup
+class ClamAV:
+    _clamscan_path : str
+
+    def __init__(self):
+        self.set_clamscan_path("")
+
+    # Must be multiple files for faster scanning, loading the database takes extra time
+    # The file_reports should only contain files, no folders, make sure to recursively look through the folders first
+    def scan_files(self, file_reports : list[FileReport]):
+        # Make sure that file reports were actually provided to scan or else the whole directory will be scanned
+        if not file_reports:
+            return
+
+        scan_command : list[str] = [ self._clamscan_path,
+                                     "--scan-archive=yes",
+                                     "--scan-pe=yes",
+                                     "--scan-elf=yes",
+                                     "--scan-ole2=yes",
+                                     "--scan-pdf=yes",
+                                     "--scan-swf=yes",
+                                     "--scan-html=yes",
+                                     "--scan-xmldocs=yes",
+                                     "--scan-hwp3=yes",
+                                     "--scan-mail=yes",
+                                     "--max-filesize=4000M",
+                                     "--max-scansize=0",
+                                     "--max-files=0",
+                                     "--max-scantime=0",
+                                     "--alert-exceeds-max=yes" ]
+
+        for report in file_reports:
+            # Make sure that each file actually exists
+            if report.get_path() == "" or not os.path.exists(report.get_path()):
+                print("A file doesn't exist, abort scan.")
+                return
+
+            # There should be no directories in the list, we should have already recursively gone through them
+            if report.is_directory():
+                print("Only files allowed in ClamAV scan, no directories.")
+                return
+
+            scan_command.append(report.get_path())
+
+        # If the user is missing clamscan, then there will be an OSError exception thrown
+        try:
+            scan_result = subprocess.run(scan_command, capture_output=True, text=True)
+        except OSError:
+            for report in file_reports:
+                report.clamav_detected = True
+                report.clamav_result = "FAILED"
+            return
+
+        # https://linux.die.net/man/1/clamscan -> Scanning failed (exit code = 2)
+        if scan_result.returncode == 2:
+            for report in file_reports:
+                report.clamav_detected = True
+                report.clamav_result = "FAILED"
+            return
+
+        scan_output = scan_result.stdout.strip().split("\n----------- SCAN SUMMARY -----------")[0].split('\n')[:-1]
+
+        # Some files weren't scanned, this will cause misalignment when looping through them and assigning values;
+        # to avoid headaches, imma just mark them all as failed, in a future update it would be more robust to handle
+        # this much better
+        if len(scan_output) != len(file_reports):
+            for report in file_reports:
+                report.clamav_detected = True
+                report.clamav_result = "FAILED"
+            return
+
+        # No viruses were found in any of the files
+        if scan_result.returncode == 0:
+            for report in file_reports:
+                report.clamav_detected = False
+                report.clamav_result = "SAFE"
+            return
+
+        for i in range(len(scan_output)):
+            result = scan_output[i].rsplit(': ', 1)
+            if result[0] != file_reports[i].get_path(): # The file names should 100% match
+                file_reports[i].clamav_detected = True
+                file_reports[i].clamav_result = "FAILED"
+            else:
+                file_reports[i].clamav_detected = "FOUND" in result[1]
+                file_reports[i].clamav_result = "UNSAFE" if file_reports[i].clamav_detected else "SAFE"
+
+    def set_clamscan_path(self, path : str):
+        cleaned = path.strip()
+        if cleaned:
+            try:
+                abs_path = Path(cleaned).expanduser().resolve()
+                if abs_path.is_file():
+                    self._clamscan_path = str(abs_path)
+                    return
+            except (OSError, RuntimeError):
+                pass
+
+        clamscan_path = shutil.which("clamscan")
+        self._clamscan_path = clamscan_path if clamscan_path is not None else _CLAMSCAN_DEFAULT_PATH
+
+    def get_clamscan_path(self) -> str:
+        return self._clamscan_path
