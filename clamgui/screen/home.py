@@ -1,9 +1,9 @@
 from clamgui.scanner.file_report import FileReport
 from clamgui.scanner.scan_type import ScanType
+import clamgui.scanner.scanner as scanner
 from tkinter import filedialog as fd
 
 files_to_scan : dict[FileReport, None] = {}
-scan_type : ScanType = ScanType.CLAMAV
 
 
 # Called when selecting the remove button for each individually selected file/folder
@@ -51,21 +51,21 @@ def clear_files_to_scan(app):
 
 # Called when selecting ClamAV for virus scanning
 def clamav_selected(app):
-    scan_type = ScanType.CLAMAV
+    scanner.scan_type = ScanType.CLAMAV
     app.set("clamav_checkbox", True)
     app.set("virustotal_checkbox", False)
     app.set("both_checkbox", False)
 
 # Called when selecting VirusTotal for virus scanning
 def virustotal_selected(app):
-    scan_type = ScanType.VIRUSTOTAL
+    scanner.scan_type = ScanType.VIRUSTOTAL
     app.set("clamav_checkbox", False)
     app.set("virustotal_checkbox", True)
     app.set("both_checkbox", False)
 
 # Called when selecting both ClamAV and VirusTotal for virus scanning
 def both_selected(app):
-    scan_type = ScanType.BOTH
+    scanner.scan_type = ScanType.BOTH
     app.set("clamav_checkbox", False)
     app.set("virustotal_checkbox", False)
     app.set("both_checkbox", True)
