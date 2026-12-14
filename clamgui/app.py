@@ -42,10 +42,7 @@ def main():
         },
         data={
             # Home Screen
-            "files_to_scan": [
-                {"path": "/home/user/Downloads/virus.pdf"},
-                {"path": "/home/user/My-Personal-Directory/"}
-            ],
+            "files_to_scan": [],
 
             # Threats Screen
             "threats_detected_list": [
