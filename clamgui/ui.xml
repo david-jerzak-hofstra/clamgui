@@ -20,7 +20,7 @@
           <Scroll height="150">
             <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
               <HorizontalStack>
-                <Text id="label" expand="true">{path}</Text>
+                <Text id="label" expand="true" wrap="250">{path}</Text>
                 <Button on_click="remove_file_to_scan">Remove</Button>
               </HorizontalStack>
             </List>
