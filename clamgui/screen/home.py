@@ -1,33 +1,71 @@
+from clamgui.scanner.file_report import FileReport
+from clamgui.scanner.scan_type import ScanType
+from tkinter import filedialog as fd
+
+files_to_scan : dict[FileReport, None] = {}
+scan_type : ScanType = ScanType.CLAMAV
+
+
 # Called when selecting the remove button for each individually selected file/folder
 def remove_file_to_scan(app, file):
-    pass
+    files_to_scan.pop(FileReport(file["path"]))
+    file_list = app.element("files_to_scan")
+    file_list.set_items([f for f in file_list.items() if f is not file])
 
 # Called when pressing the "Add File" button
 def add_file(app):
-    pass
+    file_name = fd.askopenfilename()
+    if not file_name:
+        return
+
+    file: FileReport = FileReport(file_name)
+    if file.get_path() == "":
+        return
+
+    files_to_scan_len: int = len(files_to_scan)
+    files_to_scan[file] = None
+    if len(files_to_scan) > files_to_scan_len:
+        file_list = app.element("files_to_scan")
+        file_list.set_items(file_list.items() + [ {"path" : file.get_path()} ])
 
 # Called when pressing the "Add Folder" button
 def add_folder(app):
-    pass
+    folder_name = fd.askdirectory()
+    if not folder_name:
+        return
+
+    folder: FileReport = FileReport(folder_name)
+    if folder.get_path() == "":
+        return
+
+    files_to_scan_len: int = len(files_to_scan)
+    files_to_scan[folder] = None
+    if len(files_to_scan) > files_to_scan_len:
+        file_list = app.element("files_to_scan")
+        file_list.set_items(file_list.items() + [ {"path" : folder.get_path()} ])
 
 # Called when pressing the "Clear All" button
 def clear_files_to_scan(app):
-    pass
+    files_to_scan.clear()
+    app.element("files_to_scan").set_items([])
 
 # Called when selecting ClamAV for virus scanning
 def clamav_selected(app):
+    scan_type = ScanType.CLAMAV
     app.set("clamav_checkbox", True)
     app.set("virustotal_checkbox", False)
     app.set("both_checkbox", False)
 
 # Called when selecting VirusTotal for virus scanning
 def virustotal_selected(app):
+    scan_type = ScanType.VIRUSTOTAL
     app.set("clamav_checkbox", False)
     app.set("virustotal_checkbox", True)
     app.set("both_checkbox", False)
 
 # Called when selecting both ClamAV and VirusTotal for virus scanning
 def both_selected(app):
+    scan_type = ScanType.BOTH
     app.set("clamav_checkbox", False)
     app.set("virustotal_checkbox", False)
     app.set("both_checkbox", True)
