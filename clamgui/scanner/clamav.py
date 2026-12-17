@@ -18,9 +18,9 @@ class ClamAV:
 
     # Must be multiple files for faster scanning, loading the database takes extra time
     # The file_reports should only contain files, no folders, make sure to recursively look through the folders first
-    def scan_files(self, file_reports : list[FileReport]):
+    def scan_files(self, file_reports : dict[FileReport, None]):
         # Make sure that file reports were actually provided to scan or else the whole directory will be scanned
-        if not file_reports:
+        if len(file_reports) == 0:
             return
 
         scan_command : list[str] = [ self._clamscan_path,
@@ -87,14 +87,16 @@ class ClamAV:
                 report.clamav_result = "SAFE"
             return
 
-        for i in range(len(scan_output)):
+        i : int = 0
+        for file_report in file_reports:
             result = scan_output[i].rsplit(": ", 1)
-            if result[0] != file_reports[i].get_path(): # The file names should 100% match
-                file_reports[i].clamav_detected = True
-                file_reports[i].clamav_result = "FAILED"
+            if result[0] != file_report.get_path():  # The file names should 100% match
+                file_report.clamav_detected = True
+                file_report.clamav_result = "FAILED"
             else:
-                file_reports[i].clamav_detected = "FOUND" in result[1]
-                file_reports[i].clamav_result = "UNSAFE" if file_reports[i].clamav_detected else "SAFE"
+                file_report.clamav_detected = "FOUND" in result[1]
+                file_report.clamav_result = "UNSAFE" if file_report.clamav_detected else "SAFE"
+            i += 1
 
     def set_clamscan_path(self, path : str):
         cleaned = path.strip()

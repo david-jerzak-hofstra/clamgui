@@ -190,7 +190,11 @@
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
-        <Gap background_color="#ffffff"/>
+        <HorizontalStack>
+          <VerticalStack expand="true"/>
+          <Text id="scan_counter"> </Text>
+          <VerticalStack expand="true"/>
+        </HorizontalStack>
 
         <Button on_click="home_selected" background_color="#ffffff">Home</Button>
 

@@ -5,6 +5,8 @@ from clamgui.scanner.scan_type import ScanType
 import clamgui.scanner.scanner as scanner
 from tkinter import filedialog as fd
 
+from clamgui.screen import threats
+
 files_to_scan : dict[FileReport, None] = {}
 
 
@@ -83,6 +85,9 @@ def both_selected(app):
 
 # Called when pressing the "Scan" button
 def scan_files(app):
+    if len(files_to_scan) == 0:
+        return
+
     # Mark all files to scan as threats
     scanner.threats.clear()
     for file in files_to_scan:
@@ -94,6 +99,7 @@ def scan_files(app):
     files_to_scan.clear()
     app.element("files_to_scan").set_items([])
     app.show_screen("Threats")
+    threats.on_show(app)
 
 # Called when pressing the "Settings" button
 def open_settings(app):
