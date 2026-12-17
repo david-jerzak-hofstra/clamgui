@@ -1,3 +1,5 @@
+import os
+
 from clamgui.scanner.file_report import FileReport
 from clamgui.scanner.scan_type import ScanType
 import clamgui.scanner.scanner as scanner
@@ -5,6 +7,15 @@ from tkinter import filedialog as fd
 
 files_to_scan : dict[FileReport, None] = {}
 
+
+# https://www.geeksforgeeks.org/python/python-list-all-files-in-directory-and-subdirectories/
+def _get_files_recursive(path : str, files : dict[FileReport, None]):
+    for entry in os.listdir(path):
+        full_path = os.path.join(path, entry)
+        if os.path.isdir(full_path):
+            _get_files_recursive(full_path, files)
+        else:
+            files[FileReport(full_path)] = None
 
 # Called when selecting the remove button for each individually selected file/folder
 def remove_file_to_scan(app, file):
@@ -72,6 +83,16 @@ def both_selected(app):
 
 # Called when pressing the "Scan" button
 def scan_files(app):
+    # Mark all files to scan as threats
+    scanner.threats.clear()
+    for file in files_to_scan:
+        if file.is_directory():
+            _get_files_recursive(file.get_path(), scanner.threats)
+        else:
+            scanner.threats[file] = None
+
+    files_to_scan.clear()
+    app.element("files_to_scan").set_items([])
     app.show_screen("Threats")
 
 # Called when pressing the "Settings" button
