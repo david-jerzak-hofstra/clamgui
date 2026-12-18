@@ -28,7 +28,7 @@ def _remove_threat(app, threat, delete : bool):
         app.set("scan_counter", "ALL THREATS HANDLED")
         set_text_color(app, "scan_counter", "#00aa00")
 
-def _reveal_in_file_manager(path: str | Path) -> None:
+def _reveal_in_file_manager(path: str | Path):
     target = Path(path).expanduser().resolve()
     if not target.exists():
         return

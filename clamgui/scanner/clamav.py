@@ -11,22 +11,25 @@ _CLAMSCAN_DEFAULT_PATH : str = "clamscan"
 
 class ClamAV:
     _clamscan_path : str
+    _database_stats : list[str]
 
     def __init__(self):
         self.set_clamscan_path("")
+        self._database_stats = ["Missing Signatures", "Unable to Update Database"]
+        self.update_database()
 
-    def update_database(self) -> list[str]:
+    def update_database(self):
         path_index : int = self._clamscan_path.rfind('/')
         if path_index == -1:
             path_index = self._clamscan_path.rfind('\\')
             if path_index == -1:
-                return ["Missing Signatures", "Unable to Update Database"]
+                return
 
         command : str = self._clamscan_path[ : path_index + 1] + "freshclam"
         try:
             output = subprocess.run(command, capture_output=True, text=True)
         except OSError:
-            return ["Missing Signatures", "Unable to Update Database"]
+            return
 
         date_time : str = output.stdout.split('\n')[0].split("ClamAV update process started at ")[1]
         output = output.stdout.split('\n')[1:-1]
@@ -34,7 +37,10 @@ class ClamAV:
         for i in output:
             signatures += int(i.split("sigs: ", 1)[1].split(',', 1)[0].strip())
 
-        return [str(signatures), date_time]
+        self._database_stats = [str(signatures) + " Signatures", date_time]
+
+    def get_database_stats(self) -> list[str]:
+        return self._database_stats
 
     # Must be multiple files for faster scanning, loading the database takes extra time
     # The file_reports should only contain files, no folders, make sure to recursively look through the folders first
