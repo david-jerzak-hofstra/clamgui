@@ -1,11 +1,16 @@
 from clamgui.minui_patches import set_text_color
 from clamgui.scanner import scanner
+from clamgui.scanner.file_report import FileReport
 from clamgui.scanner.scan_type import ScanType
 from clamgui.scanner.scanner import clamav, virustotal, threats
+
+_file_count : int = 0
 
 
 # Called when the threats screen is shown
 def on_show(app):
+    global _file_count
+
     threats_list = app.element("threats_detected_list")
     threats_list.set_items([])
 
@@ -17,7 +22,7 @@ def on_show(app):
         clamav.scan_files(threats)
 
     # Scan with VirusTotal
-    file_count: int = len(threats)
+    _file_count = len(threats)
     if scanner.scan_type != ScanType.CLAMAV:
         for file in threats:
             virustotal.scan_file(file)
@@ -30,19 +35,36 @@ def on_show(app):
             threats_list.set_items(threats_list.items() + [{"path": file.get_path(), "clamav_detected": (file.clamav_result if scanner.scan_type != ScanType.VIRUSTOTAL else "IGNORED"), "virustotal_score": (file.vt_result if scanner.scan_type != ScanType.CLAMAV else "IGNORED") }])
 
     if len(threats) > 0:
-        app.set("scan_counter", f"THREATS FOUND: {len(threats)} / {file_count}")
+        app.set("scan_counter", f"THREATS FOUND: {len(threats)} / {_file_count}")
         set_text_color(app, "scan_counter", "#aa0000")
     else:
         app.set("scan_counter", "NO THREATS FOUND")
         set_text_color(app, "scan_counter", "#00aa00")
 
+def _remove_threat(app, threat, delete : bool):
+    global _file_count
+
+    threat_report : FileReport = FileReport(threat["path"])
+    if delete:
+        threat_report.delete()
+
+    threats.pop(threat_report)
+    threats_list = app.element("threats_detected_list")
+    threats_list.set_items([t for t in threats_list.items() if t is not threat])
+
+    if len(threats) > 0:
+        app.set("scan_counter", f"THREATS FOUND: {len(threats)} / {_file_count}")
+    else:
+        app.set("scan_counter", "ALL THREATS HANDLED")
+        set_text_color(app, "scan_counter", "#00aa00")
+
 # Called when an individual threat is marked as safe/accepted; file is kept
 def accept_threat(app, threat):
-    pass
+    _remove_threat(app, threat, False)
 
 # Called when an individual threat should be deleted off the system
 def remove_threat(app, threat):
-    pass
+    _remove_threat(app, threat, True)
 
 # Called when the location to an individual threat should be opened via the file explorer
 def locate_threat(app, threat):
