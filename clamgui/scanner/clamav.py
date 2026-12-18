@@ -9,12 +9,32 @@ from clamgui.scanner.file_report import FileReport
 _CLAMSCAN_DEFAULT_PATH : str = "clamscan"
 
 
-# TODO: FreshClam Update Database setup
 class ClamAV:
     _clamscan_path : str
 
     def __init__(self):
         self.set_clamscan_path("")
+
+    def update_database(self) -> list[str]:
+        path_index : int = self._clamscan_path.rfind('/')
+        if path_index == -1:
+            path_index = self._clamscan_path.rfind('\\')
+            if path_index == -1:
+                return ["Missing Signatures", "Unable to Update Database"]
+
+        command : str = self._clamscan_path[ : path_index + 1] + "freshclam"
+        try:
+            output = subprocess.run(command, capture_output=True, text=True)
+        except OSError:
+            return ["Missing Signatures", "Unable to Update Database"]
+
+        date_time : str = output.stdout.split('\n')[0].split("ClamAV update process started at ")[1]
+        output = output.stdout.split('\n')[1:-1]
+        signatures : int = 0
+        for i in output:
+            signatures += int(i.split("sigs: ", 1)[1].split(',', 1)[0].strip())
+
+        return [str(signatures), date_time]
 
     # Must be multiple files for faster scanning, loading the database takes extra time
     # The file_reports should only contain files, no folders, make sure to recursively look through the folders first
