@@ -10,6 +10,7 @@ UI_FILE = Path(__file__).with_name("ui.xml")
 # Called when the "Home" button is pressed; utilized by multiple screens
 def home_selected(app):
     app.show_screen("Home")
+    app.element("threats_detected_list").set_items([])
 
 def main():
     apply_minui_patches()
