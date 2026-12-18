@@ -99,7 +99,7 @@
         <!-- ClamAV Signatures -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Text background_color="#ffffff" size="10" italic="true">3,642,949 Signatures</Text>
+          <Text id="clamav_sigs" background_color="#ffffff" size="10" italic="true"> </Text>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
@@ -113,7 +113,7 @@
         <!-- Date & Time of Database Update -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Text background_color="#ffffff" size="10" italic="true">11/26/2026 [14:47]</Text>
+          <Text id="clamav_update_dt" background_color="#ffffff" size="10" italic="true"> </Text>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 

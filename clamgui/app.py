@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from clamgui.scanner import scanner
 from clamgui.screen import home, settings, threats
 from minui import App
 from clamgui.minui_patches import apply_minui_patches
@@ -50,4 +51,5 @@ def main():
         }
     )
     app.show_screen("Home")
+    scanner.clamav.update_database()
     app.run()

@@ -103,4 +103,6 @@ def scan_files(app):
 
 # Called when pressing the "Settings" button
 def open_settings(app):
+    app.set("clamav_sigs", scanner.clamav.get_database_stats()[0])
+    app.set("clamav_update_dt", scanner.clamav.get_database_stats()[1])
     app.show_screen("Settings")

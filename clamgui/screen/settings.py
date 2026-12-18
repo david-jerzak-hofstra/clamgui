@@ -8,8 +8,9 @@ def on_clamscan_path_typed(app):
 
 # Called when the "Update" button is pressed
 def update_clamav_database(app):
-    # TODO
-    pass
+    scanner.clamav.update_database()
+    app.set("clamav_sigs", scanner.clamav.get_database_stats()[0])
+    app.set("clamav_update_dt", scanner.clamav.get_database_stats()[1])
 
 # Called when typing an API key for VirusTotal into the textbox
 def on_virustotal_api_key_typed(app):
