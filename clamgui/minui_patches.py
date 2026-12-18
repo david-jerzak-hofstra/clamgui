@@ -26,6 +26,14 @@ class Gap(Element):
         return label
 
 
+# PATCH: Added ability to change text color in code
+def set_text_color(app, id : str, fg : str, bg : str = "#ffffff"):
+    label = app.by_id[id].widget
+    style = ttk.Style(master=label)
+    style.configure("StatusAlert.TLabel", background=bg, foreground=fg)
+    label.configure(style="StatusAlert.TLabel")
+
+
 # PATCH: Added support for italics
 def _build_text(self, parent):
     self.var = tk.StringVar(master=parent, value=self.attr("value", self.text))
