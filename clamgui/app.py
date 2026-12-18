@@ -45,10 +45,7 @@ def main():
             "files_to_scan": [],
 
             # Threats Screen
-            "threats_detected_list": [
-                {"path": "/home/user/Downloads/virus.pdf", "clamav_detected": "Unsafe", "virustotal_score": "44/63"},
-                {"path": "/home/user/My-Personal-Directory/another-virus.pdf", "clamav_detected": "Unsafe", "virustotal_score": "55/63"}
-            ]
+            "threats_detected_list": []
         }
     )
     app.show_screen("Home")
