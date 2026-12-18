@@ -32,6 +32,7 @@ def set_text_color(app, id : str, fg : str, bg : str = "#ffffff"):
     style = ttk.Style(master=label)
     style.configure("StatusAlert.TLabel", background=bg, foreground=fg)
     label.configure(style="StatusAlert.TLabel")
+    app.window.update()
 
 
 # PATCH: Added support for italics

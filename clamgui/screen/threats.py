@@ -1,34 +1,40 @@
-from clamgui.scanner.scanner import clamav, virustotal
+from clamgui.minui_patches import set_text_color
+from clamgui.scanner import scanner
 from clamgui.scanner.scan_type import ScanType
-from clamgui.scanner.scanner import threats, scan_type
+from clamgui.scanner.scanner import clamav, virustotal, threats
 
 
 # Called when the threats screen is shown
 def on_show(app):
+    threats_list = app.element("threats_detected_list")
+    threats_list.set_items([])
+
+    app.set("scan_counter", "SCANNING FILES...")
+    set_text_color(app, "scan_counter", "#0000aa")
+
     # Scan with ClamAV
-    if scan_type != ScanType.VIRUSTOTAL:
-        app.set("scan_counter", "SCANNING WITH CLAMAV")
-        app.window.update()
+    if scanner.scan_type != ScanType.VIRUSTOTAL:
         clamav.scan_files(threats)
 
     # Scan with VirusTotal
-    if scan_type != ScanType.CLAMAV:
-        scan_count : int = 0
-        file_count : int = len(threats)
-
-        app.set("scan_counter", f"SCANNED: {scan_count} / {file_count}")
-        app.window.update()
-
+    file_count: int = len(threats)
+    if scanner.scan_type != ScanType.CLAMAV:
         for file in threats:
             virustotal.scan_file(file)
-            scan_count += 1
-            app.set("scan_counter", f"SCANNED: {scan_count} / {file_count}")
-            app.window.update()
 
-    # Remove safe files
+    # Remove safe files and display threats
     for file in list(threats):
         if not file.clamav_detected and not file.vt_detected:
             del threats[file]
+        else:
+            threats_list.set_items(threats_list.items() + [{"path": file.get_path(), "clamav_detected": (file.clamav_result if scanner.scan_type != ScanType.VIRUSTOTAL else "IGNORED"), "virustotal_score": (file.vt_result if scanner.scan_type != ScanType.CLAMAV else "IGNORED") }])
+
+    if len(threats) > 0:
+        app.set("scan_counter", f"THREATS FOUND: {len(threats)} / {file_count}")
+        set_text_color(app, "scan_counter", "#aa0000")
+    else:
+        app.set("scan_counter", "NO THREATS FOUND")
+        set_text_color(app, "scan_counter", "#00aa00")
 
 # Called when an individual threat is marked as safe/accepted; file is kept
 def accept_threat(app, threat):
