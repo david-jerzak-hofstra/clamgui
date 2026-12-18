@@ -27,7 +27,7 @@ def remove_file_to_scan(app, file):
 
 # Called when pressing the "Add File" button
 def add_file(app):
-    file_name = fd.askopenfilename()
+    file_name = fd.askopenfilename(title="Select File to Scan")
     if not file_name:
         return
 
@@ -43,7 +43,7 @@ def add_file(app):
 
 # Called when pressing the "Add Folder" button
 def add_folder(app):
-    folder_name = fd.askdirectory()
+    folder_name = fd.askdirectory(title="Select Folder to Scan")
     if not folder_name:
         return
 
