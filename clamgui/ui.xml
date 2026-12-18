@@ -190,10 +190,10 @@
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
-        <HorizontalStack>
-          <VerticalStack expand="true"/>
-          <Text id="scan_counter"> </Text>
-          <VerticalStack expand="true"/>
+        <HorizontalStack background_color="#ffffff">
+          <VerticalStack expand="true" background_color="#ffffff"/>
+          <Text id="scan_counter" background_color="#ffffff"> </Text>
+          <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
         <Button on_click="home_selected" background_color="#ffffff">Home</Button>
