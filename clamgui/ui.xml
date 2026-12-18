@@ -166,14 +166,14 @@
               <VerticalStack>
                 <HorizontalStack>
                   <VerticalStack expand="true"/>
-                  <Text id="path_label" expand="true">{path}</Text>
+                  <Text id="path_label" expand="true" wrap="250">{path}</Text>
                   <VerticalStack expand="true"/>
                 </HorizontalStack>
 
                 <HorizontalStack>
                   <VerticalStack expand="true"/>
-                  <Text id="clamav_score" expand="true">ClamAV: {clamav_detected}</Text>
-                  <Text id="virustotal_score" expand="true">VirusTotal: {virustotal_score}</Text>
+                  <Text id="clamav_score" expand="true" wrap="200">ClamAV: {clamav_detected}</Text>
+                  <Text id="virustotal_score" expand="true" wrap="200">VirusTotal: {virustotal_score}</Text>
                   <VerticalStack expand="true"/>
                 </HorizontalStack>
 
