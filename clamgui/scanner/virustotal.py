@@ -21,9 +21,11 @@ def _file_scan_result_to_str(file_results) -> str:
 
 
 class VirusTotal:
+    _api_key : str
     _client : vt.Client
 
     def __init__(self):
+        self._api_key = ""
         self._client = None
 
     def close(self):
@@ -38,12 +40,14 @@ class VirusTotal:
         try:
             self._client = vt.Client(key)
             self._client.get_object(f"/files/{_EICAR_TEST_FILE_HASH}")
+            self._api_key = key
             print("Successfully set VirusTotal API key.")
         except (ValueError, vt.APIError) as e:
             if (isinstance(e, vt.APIError)
                     and e.code not in ("WrongCredentialsError", "AuthenticationRequiredError", "UserNotActiveError")):
                 return
 
+            self._api_key = ""
             print("Unable to create VirusTotal client using the provided API key.")
             self.close()
 
@@ -83,3 +87,6 @@ class VirusTotal:
                 # Something went wrong while scanning the file
                 file_report.vt_detected = True
                 file_report.vt_result = "Error in scan"
+
+    def get_api_key(self) -> str:
+        return self._api_key
