@@ -3,7 +3,6 @@ import clamgui.scanner.scanner as scanner
 
 # Called when typing a path for ClamScan into the textbox
 def on_clamscan_path_typed(app):
-    # FIXME: This will allow any file to be put in, doesn't have to be clamav, so I might have to look into that
     scanner.clamav.set_clamscan_path(app.get("clamscan_path"))
 
 # Called when the "Update" button is pressed

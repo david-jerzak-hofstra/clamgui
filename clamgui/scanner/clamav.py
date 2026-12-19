@@ -129,14 +129,25 @@ class ClamAV:
         if cleaned:
             try:
                 abs_path = Path(cleaned).expanduser().resolve()
-                if abs_path.is_file():
-                    self._clamscan_path = str(abs_path)
+                if not abs_path.is_file():
+                    print(f"Not File!\nClamAV Path: {self._clamscan_path}")
                     return
+
+                output = subprocess.run([str(abs_path), "--help"], capture_output=True, text=True).stdout
+                if "Clam AntiVirus: Scanner" not in output or "By The ClamAV Team: https://www.clamav.net/about.html#credits" not in output:
+                    print(f"Not ClamScan!\nClamAV Path: {self._clamscan_path}")
+                    return
+
+                self._clamscan_path = str(abs_path)
+                print(f"ClamAV Path: {self._clamscan_path}")
+                return
             except (OSError, RuntimeError):
-                pass
+                print(f"Error!\nClamAV Path: {self._clamscan_path}")
+                return
 
         clamscan_path = shutil.which("clamscan")
         self._clamscan_path = clamscan_path if clamscan_path is not None else _CLAMSCAN_DEFAULT_PATH
+        print(f"ClamAV Path: {self._clamscan_path}")
 
     def get_clamscan_path(self) -> str:
         return self._clamscan_path
