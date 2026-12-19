@@ -34,6 +34,10 @@ updates, and the VirusTotal API key.
 * [threats.py](clamgui/screen/threats.py) : Code for the threats screen for a list of all discovered viruses from the
 files provided in the home screen.
 
+In the [scanner directory](clamgui/scanner), you will find all the code for the ClamAV and VirusTotal clients, as well
+as the [FileReport Data Structure](clamgui/scanner/file_report.py) which is used to store the path and scan results of a
+file.
+
 In the [clamgui directory](clamgui), you will also find a file called [minui_patches.py](clamgui/minui_patches.py) which
 features any additions, changes, or fixes I made to minui. I made sure not to change minui directly to avoid potential
 conflicts and issues with future updates to the framework.
