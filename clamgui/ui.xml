@@ -21,7 +21,7 @@
             <List id="files_to_scan" for="files_to_scan" spacing="3" empty="No files or folders selected yet.">
               <HorizontalStack>
                 <Text id="label" expand="true" wrap="250">{path}</Text>
-                <Button on_click="remove_file_to_scan">Remove</Button>
+                <Button id="remove_file" on_click="remove_file_to_scan">Remove</Button>
               </HorizontalStack>
             </List>
           </Scroll>
@@ -31,9 +31,9 @@
         <!-- Change File List Buttons -->
         <HorizontalStack background_color="#ffffff">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Button on_click="add_file" background_color="#ffffff">Add File</Button>
-          <Button on_click="add_folder" background_color="#ffffff">Add Folder</Button>
-          <Button on_click="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
+          <Button id="add_file_btn" on_click="add_file" background_color="#ffffff">Add File</Button>
+          <Button id="add_folder_btn" on_click="add_folder" background_color="#ffffff">Add Folder</Button>
+          <Button id="clear_all_btn" on_click="clear_files_to_scan" background_color="#ffffff">Clear All</Button>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
@@ -49,8 +49,8 @@
         </HorizontalStack>
 
         <!-- Change Screen Buttons -->
-        <Button on_click="scan_files" background_color="#ffffff">Scan</Button>
-        <Button on_click="open_settings" background_color="#ffffff">Settings</Button>
+        <Button id="scan_btn" on_click="scan_files" background_color="#ffffff">Scan</Button>
+        <Button id="settings_btn" on_click="open_settings" background_color="#ffffff">Settings</Button>
 
       </VerticalStack>
 
@@ -106,7 +106,7 @@
         <!-- Update ClamAV Database Button -->
         <HorizontalStack background_color="#ffffff" padding="0">
           <VerticalStack expand="true" background_color="#ffffff"/>
-          <Button on_click="update_clamav_database" background_color="#ffffff">Update</Button>
+          <Button id="update_db_btn" on_click="update_clamav_database" background_color="#ffffff">Update</Button>
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
@@ -136,7 +136,7 @@
 
         <Gap background_color="#ffffff"/>
 
-        <Button on_click="home_selected" background_color="#ffffff">Home</Button>
+        <Button id="settings_home_btn" on_click="home_selected" background_color="#ffffff">Home</Button>
 
       </VerticalStack>
 
@@ -179,9 +179,9 @@
 
                 <HorizontalStack>
                   <VerticalStack expand="true"/>
-                  <Button on_click="accept_threat">Keep</Button>
-                  <Button on_click="remove_threat">Remove</Button>
-                  <Button on_click="locate_threat">Locate</Button>
+                  <Button id="keep_threat" on_click="accept_threat">Keep</Button>
+                  <Button id="remove_threat" on_click="remove_threat">Remove</Button>
+                  <Button id="locate_threat" on_click="locate_threat">Locate</Button>
                   <VerticalStack expand="true"/>
                 </HorizontalStack>
               </VerticalStack>
@@ -196,7 +196,7 @@
           <VerticalStack expand="true" background_color="#ffffff"/>
         </HorizontalStack>
 
-        <Button on_click="home_selected" background_color="#ffffff">Home</Button>
+        <Button id="threats_home_btn" on_click="home_selected" background_color="#ffffff">Home</Button>
 
       </VerticalStack>
 
