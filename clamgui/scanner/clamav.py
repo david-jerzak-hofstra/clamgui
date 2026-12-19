@@ -27,15 +27,24 @@ class ClamAV:
 
         command : str = self._clamscan_path[ : path_index + 1] + "freshclam"
         try:
+            # Run freshclam twice, once to pull any actually new stuff, the other to make sure the output is formatted
+            # in the way that my "parser" expects
+            subprocess.run(command, capture_output=True, text=True)
             output = subprocess.run(command, capture_output=True, text=True)
         except OSError:
             return
 
-        date_time : str = output.stdout.split('\n')[0].split("ClamAV update process started at ")[1]
-        output = output.stdout.split('\n')[1:-1]
-        signatures : int = 0
-        for i in output:
-            signatures += int(i.split("sigs: ", 1)[1].split(',', 1)[0].strip())
+        try:
+            date_time : str = output.stdout.split('\n')[0].split("ClamAV update process started at ")[1]
+            output = output.stdout.split('\n')[1:-1]
+            signatures : int = 0
+            for i in output:
+                signatures += int(i.split("sigs: ", 1)[1].split(',', 1)[0].strip())
+        except (IndexError, ValueError):
+            return
+
+        if signatures == 0:
+            return
 
         self._database_stats = [str(signatures) + " Signatures", date_time]
 
