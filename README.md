@@ -80,6 +80,28 @@ screen. Feel free to repeat the process for any other files/folders you may want
 For your convenience, the path to your `clamscan` executable and your VirusTotal API key will be saved in the same
 directory as clamgui in a file called `.clamgui`. At startup, clamgui reads this file to fill in your settings.
 
+## Testing It
+
+To run the clamgui test suite with the default 0.4s per step:
+
+```bash
+uv run test_clamgui.py
+```
+
+To adjust the speed per step:
+
+```bash
+# Example:
+# uv run test_clamgui.py --delay 1
+uv run test_clamgui.py --delay <DELAY_IN_SECONDS>
+```
+
+To run with no pauses:
+
+```bash
+uv run test_clamgui.py --fast
+```
+
 ## Explore the Code
 
 The program is launched via the outermost [main.py](main.py) file, which simply calls the main function in
@@ -104,11 +126,11 @@ In the [clamgui directory](clamgui), you will also find a file called [minui_pat
 features any additions, changes, or fixes I made to minui. I made sure not to change minui directly to avoid potential
 conflicts and issues with future updates to the framework.
 
+As for the test suite, you will find all the code for it in one file, [test_clamgui.py](test_clamgui.py).
+
 Finally, all the code for minui is provided under the [ui-framework directory](ui-framework). The code for the framework
 was linked to the clamgui codebase by using uv.
 
-TODO: Testing code
-
 ## Additional Information
 
-Check out the GitHub repository for this project [here](https://github.com/david-jerzak-hofstra/clamgui).
+Check out the GitHub repository for my project [here](https://github.com/david-jerzak-hofstra/clamgui).
