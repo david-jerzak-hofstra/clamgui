@@ -179,7 +179,7 @@
 
                 <HorizontalStack>
                   <VerticalStack expand="true"/>
-                  <Button on_click="accept_threat">Accept</Button>
+                  <Button on_click="accept_threat">Keep</Button>
                   <Button on_click="remove_threat">Remove</Button>
                   <Button on_click="locate_threat">Locate</Button>
                   <VerticalStack expand="true"/>

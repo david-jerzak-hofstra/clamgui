@@ -2,6 +2,8 @@
 
 A GUI for [clamav](https://www.clamav.net/) and [virustotal](https://www.virustotal.com/).
 
+Provide the files and folders you want to scan and clamgui determines if it is a threat to your system.
+
 ## Running It
 
 You must [install uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or newer to run the project.
@@ -12,13 +14,71 @@ You must also install ClamAV:
 * On MacOS, [install Homebrew](https://brew.sh/) and run `brew install clamav`.
 * On Linux, [use your package manager](https://docs.clamav.net/manual/Installing/Packages.html).
 
+TODO: freshclam setup
+```text
+For MacOS (when running freshclam):
+
+ERROR: Can't open/parse the config file /opt/homebrew/etc/clamav/freshclam.conf
+
+This file just needs to be used with Example removed or commented out:
+
+/opt/homebrew/etc/clamav/freshclam.conf.sample
+```
+
 Start the GUI by calling:
 
 ```bash
 uv run main.py
 ```
 
-## Technical Details
+## Using It
+
+Before scanning any files, you may want to manually provide a path to your `clamscan` executable, although this step is
+automatically handled for you, or an [API key for VirusTotal](https://www.virustotal.com/gui/my-apikey) for cloud
+scanning. To do this, select the `Settings` button on the home screen and fill in the information in their designated
+text boxes.
+
+In the settings screen, there is also a button to `Update` your local ClamAV database using `freshclam`. You can click
+this button to get the latest update, but updates are already handled automatically at startup, so this is optional.
+
+Go back to the home screen by selecting `Home`, you can now select the files and folders that you would like to scan by
+pressing on the `Add File` and/or `Add Folder` buttons. If you change your mind about a file/folder you selected, you
+can remove it from the list by selecting the `Remove` button beside it; if you want to clear the entire list, press the
+`Clear All` button.
+
+Once you have selected your files/folders, choose the scanner you would like to use for them:
+
+* `ClamAV (Local)` : Only scans files using ClamAV; this is fully local and uses your local copy of the ClamAV database,
+no cloud scanning; make sure a proper path to your `clamscan` executable was provided in the settings.
+* `VirusTotal (Cloud)` : Only scans files using VirusTotal; this uploads and scans the file on the cloud; make sure an
+[API key](https://www.virustotal.com/gui/my-apikey) was provided in the settings.
+* `Both` : Scans files using both ClamAV and VirusTotal; this is done both locally and on the cloud; make sure your
+settings are configured as stated by the previous two bullet points.
+
+With your files/folders and the scanner selected, simply press the `Scan` button to begin the threat scanning process.
+This may take some time, so please be patient.
+
+Once scanning is complete, you will receive a message on the bottom of the window, right above the `Home` button. The
+message `NO THREATS FOUND` indicates that all your selected files were safe and no threats were detected, as such the
+list of threats is empty. The message `THREATS FOUND` indicates that a threat was detected amongst your selected files;
+a counter of the amount of threats will be provided to you and the list will populate with the unsafe files. For each
+threat in the list, you can:
+
+* `Keep` : This removes the file from the threats list but keeps it on your system.
+* `Remove` : This removes the file from the threats list and deletes it from your system.
+* `Locate` : This opens your system's file explorer and takes you to the file's location.
+
+You may also notice that files that failed to scan will also appear as threats; this is to make you aware that the file
+may not be safe because it was not scanned. This may occur due to an incorrect `clamscan` path, an invalid VirusTotal
+API key, reaching VirusTotal usage limits, etc.
+
+Once you are done reviewing the threats list, simply select the `Home` button and you will be taken back to the home
+screen. Feel free to repeat the process for any other files/folders you may want to scan now or in the future.
+
+For your convenience, the path to your `clamscan` executable and your VirusTotal API key will be saved in the same
+directory as clamgui in a file called `.clamgui`. At startup, clamgui reads this file to fill in your settings.
+
+## Explore the Code
 
 The program is launched via the outermost [main.py](main.py) file, which simply calls the main function in
 [app.py](clamgui/app.py) which loads [ui.xml](clamgui/ui.xml) to create the app's GUI layout.
@@ -44,3 +104,9 @@ conflicts and issues with future updates to the framework.
 
 Finally, all the code for minui is provided under the [ui-framework directory](ui-framework). The code for the framework
 was linked to the clamgui codebase by using uv.
+
+TODO: Testing code
+
+## Additional Information
+
+Check out the GitHub repository for this project [here](https://github.com/david-jerzak-hofstra/clamgui).
