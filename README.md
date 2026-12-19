@@ -8,22 +8,24 @@ Provide the files and folders you want to scan and clamgui determines if it is a
 
 You must [install uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or newer to run the project.
 
-You must also install ClamAV:
+You must install ClamAV:
 
 * On Windows, [download and run the installer](https://www.clamav.net/downloads#collapseWindowsproduction).
-* On MacOS, [install Homebrew](https://brew.sh/) and run `brew install clamav`.
+* On macOS, [install Homebrew](https://brew.sh/) and run `brew install clamav`.
 * On Linux, [use your package manager](https://docs.clamav.net/manual/Installing/Packages.html).
 
-TODO: freshclam setup
-```text
-For MacOS (when running freshclam):
+You must also configure `freshclam`:
 
-ERROR: Can't open/parse the config file /opt/homebrew/etc/clamav/freshclam.conf
+* On Windows, copy `conf_examples\freshclam.conf.sample` to `freshclam.conf` in the ClamAV installation directory and
+comment out the `Example` line (add `#` in front of it) or remove it.
+* On macOS, go to `$(brew --prefix)/etc/clamav/`, copy `freshclam.conf.sample` to `freshclam.conf`, and comment out or
+remove the `Example` line.
+* On Linux, `freshclam` is usually preconfigured by the package manager and often managed by a `clamav-freshclam`
+service.
 
-This file just needs to be used with Example removed or commented out:
-
-/opt/homebrew/etc/clamav/freshclam.conf.sample
-```
+If `freshclam` is not managed by a background service (as is the case by default on Windows and macOS), you **must** run
+`freshclam` once to verify your setup and download the initial virus signature database. After that, clamgui
+automatically checks for database updates on startup.
 
 Start the GUI by calling:
 
