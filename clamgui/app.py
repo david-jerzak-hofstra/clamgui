@@ -51,5 +51,8 @@ def main():
         }
     )
     app.show_screen("Home")
+    scanner.load()
     scanner.clamav.update_database()
     app.run()
+    scanner.save()
+    scanner.virustotal.close()

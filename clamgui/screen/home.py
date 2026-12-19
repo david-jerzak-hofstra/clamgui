@@ -103,6 +103,8 @@ def scan_files(app):
 
 # Called when pressing the "Settings" button
 def open_settings(app):
+    app.set("clamscan_path", scanner.clamav.get_clamscan_path())
     app.set("clamav_sigs", scanner.clamav.get_database_stats()[0])
     app.set("clamav_update_dt", scanner.clamav.get_database_stats()[1])
+    app.set("virustotal_api_key", scanner.virustotal.get_api_key())
     app.show_screen("Settings")
