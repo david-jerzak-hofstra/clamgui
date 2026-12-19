@@ -13,7 +13,7 @@ def home_selected(app):
     app.show_screen("Home")
     app.element("threats_detected_list").set_items([])
 
-def main():
+def create_app():
     apply_minui_patches()
     app = App.from_file(
         UI_FILE,
@@ -51,6 +51,10 @@ def main():
         }
     )
     app.show_screen("Home")
+    return app
+
+def main():
+    app = create_app()
     scanner.load()
     scanner.clamav.update_database()
     app.run()
