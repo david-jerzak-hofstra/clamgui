@@ -41,14 +41,12 @@ class VirusTotal:
             self._client = vt.Client(key)
             self._client.get_object(f"/files/{_EICAR_TEST_FILE_HASH}")
             self._api_key = key
-            print("Successfully set VirusTotal API key.")
         except (ValueError, vt.APIError) as e:
             if (isinstance(e, vt.APIError)
                     and e.code not in ("WrongCredentialsError", "AuthenticationRequiredError", "UserNotActiveError")):
                 return
 
             self._api_key = ""
-            print("Unable to create VirusTotal client using the provided API key.")
             self.close()
 
     def scan_file(self, file_report : FileReport):

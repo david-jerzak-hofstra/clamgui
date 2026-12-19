@@ -69,12 +69,10 @@ class ClamAV:
         for report in file_reports:
             # Make sure that each file actually exists
             if report.get_path() == "" or not os.path.exists(report.get_path()):
-                print("A file doesn't exist, abort scan.")
                 return
 
             # There should be no directories in the list, we should have already recursively gone through them
             if report.is_directory():
-                print("Only files allowed in ClamAV scan, no directories.")
                 return
 
             scan_command.append(report.get_path())
@@ -130,24 +128,19 @@ class ClamAV:
             try:
                 abs_path = Path(cleaned).expanduser().resolve()
                 if not abs_path.is_file():
-                    print(f"Not File!\nClamAV Path: {self._clamscan_path}")
                     return
 
                 output = subprocess.run([str(abs_path), "--help"], capture_output=True, text=True).stdout
                 if "Clam AntiVirus: Scanner" not in output or "By The ClamAV Team: https://www.clamav.net/about.html#credits" not in output:
-                    print(f"Not ClamScan!\nClamAV Path: {self._clamscan_path}")
                     return
 
                 self._clamscan_path = str(abs_path)
-                print(f"ClamAV Path: {self._clamscan_path}")
                 return
             except (OSError, RuntimeError):
-                print(f"Error!\nClamAV Path: {self._clamscan_path}")
                 return
 
         clamscan_path = shutil.which("clamscan")
         self._clamscan_path = clamscan_path if clamscan_path is not None else _CLAMSCAN_DEFAULT_PATH
-        print(f"ClamAV Path: {self._clamscan_path}")
 
     def get_clamscan_path(self) -> str:
         return self._clamscan_path
